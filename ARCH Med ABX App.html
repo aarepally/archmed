@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ARCH Med — ABX Guide</title>
+
+<meta name="theme-color" content="#1a1614">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ARCH Med ABX">
+<meta name="description" content="Abdominal abscess antibiotic selection — SIS 2017/2024 &amp; STOP-IT evidence">
+
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream:        oklch(97% 0.012 75);
+  --cream-dark:   oklch(93% 0.016 70);
+  --cream-border: oklch(87% 0.020 65);
+  --ink:          oklch(22% 0.015 50);
+  --ink-mid:      oklch(42% 0.012 50);
+  --ink-light:    oklch(62% 0.010 50);
+  --crimson:      oklch(42% 0.12 25);
+  --crimson-l:    oklch(93% 0.04 25);
+  --crimson-m:    oklch(68% 0.09 25);
+  --teal:         oklch(48% 0.10 185);
+  --teal-l:       oklch(92% 0.04 185);
+  --gold:         oklch(55% 0.14 75);
+  --gold-l:       oklch(94% 0.04 75);
+  --serif: 'Lora', Georgia, serif;
+  --sans:  'Source Sans 3', system-ui, sans-serif;
+}
+
+html { height: 100%; height: -webkit-fill-available; }
+body {
+  height: 100%; min-height: -webkit-fill-available;
+  background: oklch(18% 0.015 50);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--sans); overflow: hidden;
+}
+
+/* ── PHONE SHELL ── */
+.phone-shell {
+  position: relative;
+  width: 393px; height: 852px;
+  background: #1a1614;
+  border-radius: 54px;
+  box-shadow:
+    0 0 0 1px oklch(35% 0.01 50),
+    0 0 0 10px oklch(12% 0.01 50),
+    0 0 0 11px oklch(30% 0.01 50),
+    0 30px 80px rgba(0,0,0,0.7);
+  overflow: hidden; flex-shrink: 0;
+}
+.phone-screen {
+  position: absolute; inset: 0; border-radius: 54px;
+  overflow: hidden; background: var(--cream);
+  display: flex; flex-direction: column;
+}
+.dynamic-island {
+  position: absolute; top: 13px; left: 50%; transform: translateX(-50%);
+  width: 120px; height: 34px; background: #000; border-radius: 20px; z-index: 200;
+}
+
+/* Mobile — fill screen */
+@media (max-width: 500px) {
+  html, body { background: var(--cream); }
+  body { height: 100%; align-items: stretch; }
+  .phone-shell {
+    width: 100%; height: 100%;
+    border-radius: 0; box-shadow: none; background: var(--cream);
+  }
+  .phone-screen { border-radius: 0; position: relative; inset: auto; width: 100%; }
+  .dynamic-island, .status-bar { display: none; }
+}
+
+/* ── STATUS BAR ── */
+.status-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 28px 0; height: 54px; flex-shrink: 0; position: relative; z-index: 10;
+}
+.status-time { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; color: var(--ink); }
+.status-icons { display: flex; gap: 5px; align-items: center; }
+.status-icons svg { width: 18px; height: 12px; fill: var(--ink); }
+
+/* ── INLINE NAV BAR (for detail views) ── */
+.inline-nav {
+  display: flex; align-items: center; padding: 4px 12px 8px;
+  min-height: 44px; flex-shrink: 0; gap: 8px;
+  border-bottom: 0.5px solid var(--cream-border);
+  background: oklch(97% 0.012 75 / 0.96);
+  position: sticky; top: 0; z-index: 50;
+}
+.inline-nav-back {
+  display: flex; align-items: center; gap: 3px;
+  background: none; border: none; cursor: pointer;
+  color: var(--crimson); font-size: 16px; font-family: var(--sans);
+  padding: 6px 4px; font-weight: 500; flex-shrink: 0;
+}
+.inline-nav-back svg { width: 9px; height: 14px; stroke: var(--crimson); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.inline-nav-title {
+  flex: 1; text-align: center;
+  font-size: 16px; font-weight: 600; letter-spacing: -0.2px; color: var(--ink);
+}
+.inline-nav-spacer { width: 60px; }
+
+/* ── SCREEN SCROLL ── */
+.screen-scroll {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.screen-scroll::-webkit-scrollbar { display: none; }
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── BOTTOM TAB BAR ── */
+.tab-bar {
+  display: flex;
+  background: oklch(97% 0.012 75 / 0.94);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-top: 0.5px solid oklch(85% 0.015 65);
+  padding: 8px 0 0;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  flex-shrink: 0; position: relative; z-index: 50;
+}
+.tab-bar::after {
+  content: ''; position: absolute;
+  bottom: calc(-1 * env(safe-area-inset-bottom));
+  left: 0; right: 0; height: env(safe-area-inset-bottom);
+  background: oklch(97% 0.012 75 / 0.94); pointer-events: none;
+}
+.tab-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  gap: 3px; cursor: pointer; padding: 2px 0;
+  background: none; border: none;
+}
+.tab-icon { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; }
+.tab-icon svg { width: 24px; height: 24px; stroke: var(--ink-light); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.15s; }
+.tab-item.active .tab-icon svg { stroke: var(--crimson); }
+.tab-label { font-size: 10px; font-weight: 500; color: var(--ink-light); transition: color 0.15s; }
+.tab-item.active .tab-label { color: var(--crimson); font-weight: 600; }
+
+/* ── HOME SCREEN ── */
+.home-hero {
+  background: var(--ink); padding: 28px 20px 32px;
+  position: relative; overflow: hidden;
+}
+.home-hero::before {
+  content: ''; position: absolute; top: -50px; right: -50px;
+  width: 180px; height: 180px; border-radius: 50%;
+  background: var(--crimson); opacity: 0.15;
+}
+.home-hero::after {
+  content: ''; position: absolute; bottom: -40px; left: 10px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: var(--teal); opacity: 0.10;
+}
+.hero-wordmark {
+  font-family: var(--serif); font-size: 10px; font-weight: 600;
+  letter-spacing: 0.20em; text-transform: uppercase; color: var(--crimson-m);
+  margin-bottom: 8px; position: relative;
+}
+.hero-title {
+  font-family: var(--serif); font-size: 24px; font-weight: 700;
+  color: oklch(96% 0.010 75); line-height: 1.2; position: relative; margin-bottom: 4px;
+}
+.hero-sub {
+  font-size: 13px; color: oklch(62% 0.008 50);
+  font-family: var(--sans); position: relative; margin-bottom: 20px; line-height: 1.45;
+}
+.hero-badges { display: flex; gap: 6px; position: relative; flex-wrap: wrap; }
+.hero-badge {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+  padding: 3px 9px; border-radius: 4px;
+  border: 1px solid oklch(35% 0.05 25); color: var(--crimson-m);
+  background: oklch(28% 0.04 25);
+}
+
+.home-section-header {
+  padding: 18px 20px 10px;
+  font-size: 18px; font-weight: 700; color: var(--ink);
+  font-family: var(--sans); letter-spacing: -0.3px;
+}
+.quick-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 4px;
+}
+.quick-card {
+  background: white; border-radius: 16px; padding: 16px;
+  cursor: pointer; border: 1px solid var(--cream-border);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  transition: transform 0.1s, box-shadow 0.1s; user-select: none;
+}
+.quick-card:active { transform: scale(0.97); }
+.qc-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
+}
+.qc-icon svg { width: 22px; height: 22px; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.qc-title { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.3; font-family: var(--sans); }
+.qc-sub { font-size: 11px; color: var(--ink-light); margin-top: 3px; line-height: 1.4; }
+
+.evidence-card {
+  margin: 8px 16px 16px; background: var(--crimson-l);
+  border-radius: 14px; padding: 16px; border: 1px solid oklch(84% 0.06 25);
+}
+.ev-tag {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.10em; text-transform: uppercase;
+  color: var(--crimson); margin-bottom: 6px;
+}
+.ev-title { font-family: var(--serif); font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.ev-body { font-size: 12.5px; color: var(--ink-mid); line-height: 1.5; }
+.ev-stat { display: flex; gap: 12px; margin-top: 12px; }
+.ev-stat-item { text-align: center; }
+.ev-stat-num { font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--crimson); }
+.ev-stat-label { font-size: 10px; color: var(--ink-light); margin-top: 1px; }
+
+/* ── STEP PROGRESS ── */
+.step-progress { display: flex; gap: 6px; padding: 14px 20px 4px; }
+.step-pip {
+  flex: 1; height: 4px; border-radius: 2px;
+  background: var(--cream-border); transition: background 0.2s;
+}
+.step-pip.active { background: var(--crimson-m); }
+.step-pip.done   { background: var(--crimson); }
+
+/* ── SELECTOR ── */
+.sel-header { padding: 12px 20px 16px; }
+.sel-tag {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--crimson); margin-bottom: 6px;
+}
+.sel-question {
+  font-family: var(--serif); font-size: 20px; font-weight: 600;
+  color: var(--ink); line-height: 1.3;
+}
+.sel-options { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 16px; }
+.sel-option {
+  background: white; border: 1.5px solid var(--cream-border);
+  border-radius: 14px; padding: 15px 16px; cursor: pointer;
+  display: flex; align-items: flex-start; gap: 12px;
+  transition: all 0.12s; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.sel-option:active { background: var(--crimson-l); border-color: var(--crimson); transform: scale(0.985); }
+.sel-radio {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid var(--cream-border); flex-shrink: 0; margin-top: 1px;
+}
+.sel-opt-title { font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+.sel-opt-sub   { font-size: 12px; color: var(--ink-light); margin-top: 3px; line-height: 1.35; }
+.step-panel { display: none; }
+.step-panel.active { display: block; }
+
+/* ── RESULT ── */
+.result-hero {
+  background: var(--ink); margin: 4px 16px 12px;
+  border-radius: 16px; padding: 18px; overflow: hidden; position: relative;
+}
+.result-hero::before {
+  content: ''; position: absolute; top: -20px; right: -20px;
+  width: 80px; height: 80px; border-radius: 50%;
+  background: var(--crimson); opacity: 0.2;
+}
+.rh-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--crimson-m); margin-bottom: 4px; position: relative;
+}
+.rh-title {
+  font-family: var(--serif); font-size: 17px; font-weight: 600;
+  color: oklch(95% 0.010 75); line-height: 1.25; position: relative;
+}
+.rh-ctx {
+  font-size: 11.5px; color: oklch(60% 0.008 50); margin-top: 4px;
+  font-style: italic; font-family: var(--serif); position: relative;
+}
+.coverage-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; }
+.chip {
+  font-size: 10.5px; font-weight: 600; padding: 4px 10px; border-radius: 5px;
+}
+.chip-gn  { background: var(--teal-l); color: var(--teal); border: 1px solid oklch(78% 0.07 185); }
+.chip-gp  { background: var(--crimson-l); color: var(--crimson); border: 1px solid oklch(83% 0.07 25); }
+.chip-ana { background: var(--gold-l); color: var(--gold); border: 1px solid oklch(84% 0.09 75); }
+.chip-fun { background: oklch(92% 0.04 280); color: oklch(45% 0.12 280); border: 1px solid oklch(78% 0.08 280); }
+
+.notice-box {
+  margin: 0 16px 10px; background: var(--gold-l); border: 1px solid oklch(84% 0.09 75);
+  border-radius: 10px; padding: 10px 12px;
+  font-size: 12.5px; color: var(--gold); line-height: 1.4;
+}
+
+.regimen-card {
+  background: white; border-radius: 14px;
+  margin: 0 16px 10px; overflow: hidden; border: 1px solid var(--cream-border);
+}
+.rc-header {
+  padding: 8px 14px; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-light);
+  border-bottom: 0.5px solid var(--cream-border); background: var(--cream-dark);
+}
+.rc-item {
+  padding: 11px 14px; border-bottom: 0.5px solid var(--cream-border);
+  border-left: 3px solid var(--crimson);
+}
+.rc-item.alt { border-left-color: var(--teal); }
+.rc-item:last-child { border-bottom: none; }
+.rc-drug { font-size: 14px; font-weight: 600; color: var(--ink); }
+.rc-trade { font-size: 11.5px; color: var(--ink-light); font-style: italic; margin-left: 3px; font-weight: 400; }
+.rc-note { font-size: 11.5px; color: var(--ink-mid); margin-top: 2px; font-style: italic; }
+
+.dur-pill {
+  margin: 0 16px 12px; background: var(--crimson-l);
+  border-radius: 12px; padding: 13px 16px;
+  display: flex; align-items: center; gap: 12px;
+  border: 1px solid oklch(84% 0.06 25);
+}
+.dur-num { font-family: var(--serif); font-size: 36px; font-weight: 700; color: var(--crimson); line-height: 1; }
+.dur-text { font-size: 12.5px; color: var(--crimson); line-height: 1.4; }
+.dur-text strong { font-weight: 700; display: block; }
+
+.restart-btn {
+  display: block; margin: 0 16px 20px; padding: 12px;
+  background: none; border: 1.5px solid var(--cream-border);
+  border-radius: 12px; font-size: 14px; font-weight: 600;
+  color: var(--ink-light); cursor: pointer; width: calc(100% - 32px); text-align: center;
+  font-family: var(--sans);
+}
+.restart-btn:active { background: var(--cream-dark); }
+
+.result-panel { display: none; }
+.result-panel.active { display: block; }
+
+/* ── COVERAGE ── */
+.cov-wrap { overflow-x: auto; margin: 0 16px 16px; -webkit-overflow-scrolling: touch; }
+.cov-table {
+  width: 100%; border-collapse: collapse; font-size: 12px;
+  background: white; border-radius: 12px; overflow: hidden;
+  border: 1px solid var(--cream-border);
+}
+.cov-table th {
+  background: var(--cream-dark); padding: 8px 6px; text-align: center;
+  font-weight: 700; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ink-mid); border-bottom: 1px solid var(--cream-border);
+  white-space: nowrap;
+}
+.cov-table th:first-child { text-align: left; padding-left: 10px; min-width: 110px; }
+.cov-table td { padding: 7px 6px; text-align: center; border-bottom: 0.5px solid var(--cream-border); }
+.cov-table td:first-child { text-align: left; padding-left: 10px; font-size: 11.5px; font-weight: 500; color: var(--ink); }
+.cov-table tr:last-child td { border-bottom: none; }
+.cov-table .group-hdr td {
+  background: oklch(93% 0.016 70); text-align: left; padding-left: 10px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-light); border-bottom: 0.5px solid var(--cream-border);
+}
+.d4 { color: var(--crimson); font-size: 13px; }
+.d3 { color: var(--gold); font-size: 13px; }
+.d2 { color: var(--ink-light); font-size: 13px; }
+.d1 { color: oklch(80% 0.01 50); font-size: 13px; }
+
+.cov-legend {
+  margin: 12px 16px 0; display: flex; gap: 16px; justify-content: center;
+  flex-wrap: wrap; padding-bottom: 4px;
+}
+.leg-item { font-size: 11px; color: var(--ink-light); display: flex; align-items: center; gap: 4px; }
+.leg-item span { font-size: 13px; }
+
+/* ── SOURCE LIST ── */
+.list-section {
+  background: white; border-radius: 12px; margin: 8px 16px;
+  overflow: hidden; border: 1px solid var(--cream-border);
+}
+.list-row {
+  display: flex; align-items: center; padding: 13px 16px; gap: 12px;
+  cursor: pointer; border-bottom: 0.5px solid var(--cream-border);
+  transition: background 0.1s;
+}
+.list-row:last-child { border-bottom: none; }
+.list-row:active { background: var(--cream-dark); }
+.list-row-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  background: var(--crimson-l); border: 1px solid oklch(84% 0.06 25);
+}
+.list-row-icon svg { width: 16px; height: 16px; stroke: var(--crimson); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.list-row-content { flex: 1; min-width: 0; }
+.list-row-title { font-size: 15px; font-weight: 500; color: var(--ink); }
+.list-row-sub { font-size: 12px; color: var(--ink-light); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-row-chevron { color: oklch(75% 0.008 50); font-size: 14px; }
+
+/* ── SOURCE DETAIL ── */
+.detail-org-section {
+  background: white; border-radius: 12px; margin: 12px 16px 4px;
+  border: 1px solid var(--cream-border); overflow: hidden;
+}
+.detail-section-hdr {
+  padding: 8px 12px; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-light);
+  background: var(--cream-dark); border-bottom: 0.5px solid var(--cream-border);
+}
+.detail-org-row {
+  padding: 9px 12px; border-bottom: 0.5px solid var(--cream-border);
+  display: flex; align-items: flex-start; gap: 8px;
+}
+.detail-org-row:last-child { border-bottom: none; }
+.detail-org-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--crimson); flex-shrink: 0; margin-top: 5px;
+}
+.detail-org-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+.detail-org-note { font-size: 11.5px; color: var(--ink-light); margin-top: 1px; }
+
+.detail-drug-card {
+  background: white; border-radius: 12px; margin: 4px 16px;
+  border: 1px solid var(--cream-border); overflow: hidden;
+}
+.detail-drug-row { padding: 10px 14px; border-bottom: 0.5px solid var(--cream-border); border-left: 3px solid var(--crimson); }
+.detail-drug-row.alt { border-left-color: var(--teal); }
+.detail-drug-row:last-child { border-bottom: none; }
+.detail-drug-name { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.detail-drug-trade { font-size: 11.5px; color: var(--ink-light); font-style: italic; margin-left: 3px; }
+.detail-drug-note { font-size: 11.5px; color: var(--ink-mid); margin-top: 2px; font-style: italic; }
+
+.detail-dur-box {
+  margin: 4px 16px 20px; background: var(--crimson-l); border-radius: 12px;
+  padding: 12px 14px; border: 1px solid oklch(84% 0.06 25);
+}
+.detail-dur-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--crimson); margin-bottom: 4px; }
+.detail-dur-text { font-size: 13px; color: var(--crimson); line-height: 1.5; }
+
+/* ── SECTION HEADERS ── */
+.screen-section-header {
+  padding: 18px 20px 8px; font-size: 18px; font-weight: 700;
+  color: var(--ink); letter-spacing: -0.3px;
+}
+.screen-hero {
+  background: var(--ink); padding: 20px 20px 24px;
+  position: relative; overflow: hidden; margin-bottom: 4px;
+}
+.screen-hero::before {
+  content: ''; position: absolute; top: -30px; right: -30px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: var(--crimson); opacity: 0.15;
+}
+.sh-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--crimson-m); margin-bottom: 6px; position: relative;
+}
+.sh-title {
+  font-family: var(--serif); font-size: 20px; font-weight: 700;
+  color: oklch(96% 0.010 75); line-height: 1.25; position: relative; margin-bottom: 4px;
+}
+.sh-sub {
+  font-size: 12.5px; color: oklch(60% 0.008 50); line-height: 1.45;
+  font-family: var(--sans); position: relative;
+}
+
+/* ── FOOTER ── */
+.app-footer {
+  padding: 12px 20px 16px; font-size: 10.5px; color: var(--ink-light);
+  text-align: center; line-height: 1.7; border-top: 0.5px solid var(--cream-border);
+}
+
+/* Duration table in sources/home */
+.dur-guide-card {
+  background: white; border-radius: 12px; margin: 4px 16px 16px;
+  border: 1px solid var(--cream-border); overflow: hidden;
+}
+.dur-guide-row {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 14px; border-bottom: 0.5px solid var(--cream-border);
+}
+.dur-guide-row:last-child { border-bottom: none; }
+.dur-guide-badge {
+  font-family: var(--serif); font-size: 16px; font-weight: 700; color: var(--crimson);
+  min-width: 52px; text-align: center; padding-top: 2px;
+}
+.dur-guide-scenario { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+.dur-guide-note { font-size: 11.5px; color: var(--ink-light); margin-top: 2px; line-height: 1.35; }
+</style>
+</head>
+<body>
+
+<div class="phone-shell">
+  <div class="dynamic-island"></div>
+
+  <div class="phone-screen">
+    <!-- Status bar -->
+    <div class="status-bar">
+      <span class="status-time" id="status-time">9:41</span>
+      <span class="status-icons">
+        <!-- Signal -->
+        <svg viewBox="0 0 17 12"><rect x="0" y="3" width="3" height="9" rx="0.5"/><rect x="4.5" y="2" width="3" height="10" rx="0.5"/><rect x="9" y="1" width="3" height="11" rx="0.5"/><rect x="13.5" y="0" width="3" height="12" rx="0.5" opacity="0.35"/></svg>
+        <!-- WiFi -->
+        <svg viewBox="0 0 16 12" style="width:16px"><path d="M8 11l.01 0" stroke-width="2.5" stroke-linecap="round" stroke="currentColor" fill="none"/><path d="M5.5 8.5a3.5 3.5 0 015 0" stroke-width="1.6" stroke-linecap="round" stroke="currentColor" fill="none"/><path d="M3 6a6 6 0 0110 0" stroke-width="1.6" stroke-linecap="round" stroke="currentColor" fill="none"/></svg>
+        <!-- Battery -->
+        <svg viewBox="0 0 25 12"><rect x="0" y="0.5" width="21" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.35"/><rect x="1.5" y="2" width="16" height="8" rx="1.5"/><path d="M22.5 4v4" stroke-width="1.5" stroke-linecap="round" stroke="currentColor"/></svg>
+      </span>
+    </div>
+
+    <!-- Screen content -->
+    <div class="screen-scroll">
+
+      <!-- ══ HOME ══ -->
+      <div id="screen-home" class="screen active">
+        <div class="home-hero">
+          <div class="hero-wordmark">ARCH Med · ABX Guide</div>
+          <div class="hero-title">Abdominal<br>Abscess</div>
+          <div class="hero-sub">SIS 2017/2024 · STOP-IT trial evidence for empiric and definitive therapy</div>
+          <div class="hero-badges">
+            <span class="hero-badge">SIS 2017/2024</span>
+            <span class="hero-badge">STOP-IT Trial</span>
+            <span class="hero-badge">Empiric Therapy</span>
+          </div>
+        </div>
+
+        <div class="home-section-header">Quick Access</div>
+        <div class="quick-grid">
+          <div class="quick-card" onclick="switchTab('regimens')">
+            <div class="qc-icon" style="background:var(--crimson-l);border:1px solid oklch(84% 0.06 25)">
+              <svg viewBox="0 0 24 24" stroke="var(--crimson)">
+                <path d="M9 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2h-4M9 3a2 2 0 002 2h2a2 2 0 002-2M9 3a2 2 0 012-2h2a2 2 0 012 2"/>
+                <path d="M9 12h6M12 9v6"/>
+              </svg>
+            </div>
+            <div class="qc-title">Regimen Selector</div>
+            <div class="qc-sub">Step-by-step antibiotic choice</div>
+          </div>
+          <div class="quick-card" onclick="switchTab('coverage')">
+            <div class="qc-icon" style="background:var(--teal-l);border:1px solid oklch(78% 0.07 185)">
+              <svg viewBox="0 0 24 24" stroke="var(--teal)">
+                <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+              </svg>
+            </div>
+            <div class="qc-title">Coverage Matrix</div>
+            <div class="qc-sub">Pathogen spectrum table</div>
+          </div>
+          <div class="quick-card" onclick="switchTab('sources')">
+            <div class="qc-icon" style="background:var(--gold-l);border:1px solid oklch(84% 0.09 75)">
+              <svg viewBox="0 0 24 24" stroke="var(--gold)">
+                <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+              </svg>
+            </div>
+            <div class="qc-title">By Source</div>
+            <div class="qc-sub">6 infection aetiologies</div>
+          </div>
+          <div class="quick-card" onclick="switchTab('sources')">
+            <div class="qc-icon" style="background:oklch(92% 0.04 280);border:1px solid oklch(78% 0.08 280)">
+              <svg viewBox="0 0 24 24" stroke="oklch(45% 0.12 280)">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 8v4l3 3"/>
+              </svg>
+            </div>
+            <div class="qc-title">Duration Guide</div>
+            <div class="qc-sub">STOP-IT · SIS 2017/2024</div>
+          </div>
+        </div>
+
+        <div class="home-section-header" style="padding-top:14px">Key Evidence</div>
+        <div class="evidence-card">
+          <div class="ev-tag">STOP-IT Trial · Sawyer et al. NEJM 2015</div>
+          <div class="ev-title">4 Days is Enough</div>
+          <div class="ev-body">Fixed 4-day course after adequate source control was non-inferior to 8.1 days for composite outcome (SSI, recurrent IAI, 30-day mortality) in complicated IAI.</div>
+          <div class="ev-stat">
+            <div class="ev-stat-item"><div class="ev-stat-num">518</div><div class="ev-stat-label">Patients</div></div>
+            <div class="ev-stat-item"><div class="ev-stat-num">4d</div><div class="ev-stat-label">vs 8.1d</div></div>
+            <div class="ev-stat-item"><div class="ev-stat-num">0.5%</div><div class="ev-stat-label">Abs. diff.</div></div>
+          </div>
+        </div>
+
+        <div class="home-section-header" style="padding-top:10px">Duration Quick Ref</div>
+        <div class="dur-guide-card">
+          <div class="dur-guide-row">
+            <div class="dur-guide-badge">≤24h</div>
+            <div>
+              <div class="dur-guide-scenario">Traumatic bowel / non-perforated appendectomy</div>
+              <div class="dur-guide-note">Prophylactic; discontinue within 24h of source control</div>
+            </div>
+          </div>
+          <div class="dur-guide-row">
+            <div class="dur-guide-badge">≤4d</div>
+            <div>
+              <div class="dur-guide-scenario">Community-acquired with adequate source control</div>
+              <div class="dur-guide-note">STOP-IT primary endpoint. SIS 2017 Grade A.</div>
+            </div>
+          </div>
+          <div class="dur-guide-row">
+            <div class="dur-guide-badge">≤8d</div>
+            <div>
+              <div class="dur-guide-scenario">ICU / APACHE II ≥10 / septic shock</div>
+              <div class="dur-guide-note">SIS 2024 update; reassess daily, de-escalate with cultures</div>
+            </div>
+          </div>
+          <div class="dur-guide-row">
+            <div class="dur-guide-badge">4–6w</div>
+            <div>
+              <div class="dur-guide-scenario">Pyogenic liver abscess</div>
+              <div class="dur-guide-note">IV then oral step-down; drainage required if >3–5 cm</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-footer">
+          <strong>ARCH Med PFA Project</strong> · Research &amp; Investigational Use Only
+        </div>
+      </div>
+
+      <!-- ══ REGIMENS ══ -->
+      <div id="screen-regimens" class="screen">
+        <div class="screen-hero">
+          <div class="sh-label">Regimen Selector</div>
+          <div class="sh-title">Find the Right<br>Antibiotic</div>
+          <div class="sh-sub">Answer 3 questions for evidence-based empiric therapy.</div>
+        </div>
+
+        <div class="step-progress">
+          <div class="step-pip active" id="pip-0"></div>
+          <div class="step-pip" id="pip-1"></div>
+          <div class="step-pip" id="pip-2"></div>
+        </div>
+
+        <!-- Step 0: Acquisition -->
+        <div id="step-0" class="step-panel active">
+          <div class="sel-header">
+            <div class="sel-tag">Step 1 of 3</div>
+            <div class="sel-question">Where was the infection acquired?</div>
+          </div>
+          <div class="sel-options">
+            <div class="sel-option" onclick="selectStep(0,'community')">
+              <div class="sel-radio"></div>
+              <div>
+                <div class="sel-opt-title">Community-acquired</div>
+                <div class="sel-opt-sub">No recent hospitalization, surgery, or prior broad-spectrum antibiotics</div>
+              </div>
+            </div>
+            <div class="sel-option" onclick="selectStep(0,'healthcare')">
+              <div class="sel-radio"></div>
+              <div>
+                <div class="sel-opt-title">Healthcare-associated</div>
+                <div class="sel-opt-sub">Hospitalized ≥48h, post-surgical, or prior antibiotics within 90 days</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 1: Risk -->
+        <div id="step-1" class="step-panel">
+          <div class="sel-header">
+            <div class="sel-tag">Step 2 of 3</div>
+            <div class="sel-question">What is the clinical severity?</div>
+          </div>
+          <div class="sel-options">
+            <div class="sel-option" onclick="selectStep(1,'lower')">
+              <div class="sel-radio"></div>
+              <div>
+                <div class="sel-opt-title">Lower risk / severity</div>
+                <div class="sel-opt-sub">Not ICU, APACHE II &lt;10, no septic shock, community source</div>
+              </div>
+            </div>
+            <div class="sel-option" onclick="selectStep(1,'higher')">
+              <div class="sel-radio"></div>
+              <div>
+                <div class="sel-opt-title">Higher risk / severity</div>
+                <div class="sel-opt-sub">ICU, APACHE II ≥10, septic shock, MDRO risk, or post-surgical</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Allergy -->
+        <div id="step-2" class="step-panel">
+          <div class="sel-header">
+            <div class="sel-tag">Step 3 of 3</div>
+            <div class="sel-question">β-Lactam allergy status?</div>
+          </div>
+          <div class="sel-options">
+            <div class="sel-option" onclick="selectStep(2,'none')">
+              <div class="sel-radio"></div>
+              <div>
+                <div class="sel-opt-title">No allergy</div>
+                <div class="sel-opt-sub">No history of β-lactam / penicillin allergy</div>
+              </div>
+            </div>
+            <div class="sel-option" onclick="selectStep(2,'allergy')">
+              <div class="sel-radio"></div>
+              <div>
+                <div class="sel-opt-title">β-Lactam allergic</div>
+                <div class="sel-opt-sub">Documented or reported β-lactam / penicillin allergy</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result panel -->
+        <div id="result-panel" class="result-panel">
+          <div class="result-hero">
+            <div class="rh-label" id="result-label">Recommended Regimen</div>
+            <div class="rh-title" id="result-title"></div>
+            <div class="rh-ctx" id="result-ctx"></div>
+          </div>
+          <div class="coverage-chips" id="result-chips"></div>
+          <div id="result-notice"></div>
+          <div class="regimen-card">
+            <div class="rc-header">Preferred Regimens</div>
+            <div id="result-preferred"></div>
+          </div>
+          <div class="regimen-card" id="alt-card" style="display:none">
+            <div class="rc-header">Alternative Regimens</div>
+            <div id="result-alternatives"></div>
+          </div>
+          <div class="dur-pill">
+            <div class="dur-num" id="result-dur-num">4</div>
+            <div class="dur-text">
+              <strong>days max</strong>
+              <span id="result-dur-note"></span>
+            </div>
+          </div>
+          <button class="restart-btn" onclick="restartSelector()">← Start Over</button>
+        </div>
+
+        <div class="app-footer">
+          <strong>ARCH Med PFA Project</strong> · Research &amp; Investigational Use Only
+        </div>
+      </div>
+
+      <!-- ══ COVERAGE ══ -->
+      <div id="screen-coverage" class="screen">
+        <div class="screen-hero">
+          <div class="sh-label">Coverage Matrix</div>
+          <div class="sh-title">Pathogen<br>Spectrum</div>
+          <div class="sh-sub">Antibiotic activity against key abdominal pathogens</div>
+        </div>
+
+        <div class="cov-legend">
+          <div class="leg-item"><span class="d4">●</span> Full</div>
+          <div class="leg-item"><span class="d3">◐</span> Variable</div>
+          <div class="leg-item"><span class="d2">○</span> Limited</div>
+          <div class="leg-item"><span class="d1">–</span> None</div>
+        </div>
+
+        <div class="cov-wrap">
+          <table class="cov-table">
+            <thead>
+              <tr>
+                <th>Pathogen</th>
+                <th>CTX</th><th>ERT</th><th>PIP</th><th>FEP</th>
+                <th>MER</th><th>CIP</th><th>AZT</th><th>CAZ</th><th>MTZ</th>
+              </tr>
+            </thead>
+            <tbody id="cov-tbody"></tbody>
+          </table>
+        </div>
+
+        <div style="margin:8px 16px 4px;font-size:10.5px;color:var(--ink-light);line-height:1.6">
+          <strong>CTX</strong> Ceftriaxone · <strong>ERT</strong> Ertapenem · <strong>PIP</strong> Pip-Tazo · <strong>FEP</strong> Cefepime · <strong>MER</strong> Meropenem · <strong>CIP</strong> Ciprofloxacin · <strong>AZT</strong> Aztreonam · <strong>CAZ</strong> Ceftazidime · <strong>MTZ</strong> Metronidazole
+        </div>
+
+        <div class="app-footer">
+          <strong>ARCH Med PFA Project</strong> · Research &amp; Investigational Use Only
+        </div>
+      </div>
+
+      <!-- ══ SOURCES ══ -->
+      <div id="screen-sources" class="screen">
+        <!-- Source list view -->
+        <div id="source-list-view">
+          <div class="screen-hero">
+            <div class="sh-label">By Infection Source</div>
+            <div class="sh-title">Antibiotics by<br>Source</div>
+            <div class="sh-sub">Tap a source for organisms, regimens, and duration</div>
+          </div>
+          <div class="screen-section-header">Select a Source</div>
+          <div class="list-section" id="source-list"></div>
+          <div class="app-footer">
+            <strong>ARCH Med PFA Project</strong> · Research &amp; Investigational Use Only
+          </div>
+        </div>
+
+        <!-- Source detail view -->
+        <div id="source-detail-view" style="display:none">
+          <div class="inline-nav">
+            <button class="inline-nav-back" onclick="backToSources()">
+              <svg viewBox="0 0 9 14"><path d="M8 1L1 7l7 6"/></svg>
+              Sources
+            </button>
+            <div class="inline-nav-title" id="detail-title">Source</div>
+            <div class="inline-nav-spacer"></div>
+          </div>
+          <div id="detail-content"></div>
+        </div>
+      </div>
+
+    </div><!-- /.screen-scroll -->
+
+    <!-- Bottom tab bar -->
+    <div class="tab-bar">
+      <button class="tab-item active" id="tab-home" onclick="switchTab('home', this)">
+        <div class="tab-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+        </div>
+        <span class="tab-label">Home</span>
+      </button>
+      <button class="tab-item" id="tab-regimens" onclick="switchTab('regimens', this)">
+        <div class="tab-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M9 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2h-4"/>
+            <path d="M9 3a2 2 0 002 2h2a2 2 0 002-2M9 3a2 2 0 012-2h2a2 2 0 012 2"/>
+            <path d="M9 12h6M12 9v6"/>
+          </svg>
+        </div>
+        <span class="tab-label">Regimens</span>
+      </button>
+      <button class="tab-item" id="tab-coverage" onclick="switchTab('coverage', this)">
+        <div class="tab-icon">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+        </div>
+        <span class="tab-label">Coverage</span>
+      </button>
+      <button class="tab-item" id="tab-sources" onclick="switchTab('sources', this)">
+        <div class="tab-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+          </svg>
+        </div>
+        <span class="tab-label">Sources</span>
+      </button>
+    </div>
+
+  </div><!-- /.phone-screen -->
+</div><!-- /.phone-shell -->
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────────
+const REGIMENS = {
+  community: {
+    lower: {
+      none: {
+        title: "Lower-Risk, Community-Acquired",
+        context: "No β-lactam allergy · Community-acquired · Lower severity",
+        preferred: [
+          { drug: "Ceftriaxone + Metronidazole", trade: "Rocephin + Flagyl", note: "Most evidence base; preferred first-line" },
+          { drug: "Ertapenem", trade: "Invanz", note: "Monotherapy; once-daily dosing" }
+        ],
+        alternatives: [
+          { drug: "Moxifloxacin", trade: "Avelox", note: "Monotherapy; oral step-down" }
+        ],
+        coverageTypes: ["gn", "ana", "gp"], duration: 4,
+        durationNote: "≤4 days after adequate source control (STOP-IT / SIS 2017)"
+      },
+      allergy: {
+        title: "Lower-Risk — β-Lactam Allergy",
+        context: "β-Lactam allergy · Community-acquired · Lower severity",
+        preferred: [
+          { drug: "Ciprofloxacin + Metronidazole", trade: "Cipro + Flagyl", note: "Standard β-lactam allergy alternative" },
+          { drug: "Moxifloxacin", trade: "Avelox", note: "Monotherapy option" }
+        ],
+        alternatives: [],
+        coverageTypes: ["gn", "ana", "gp"], duration: 4,
+        durationNote: "≤4 days after adequate source control"
+      }
+    },
+    higher: {
+      none: {
+        title: "Higher-Risk, Community-Acquired",
+        context: "No β-lactam allergy · Community-acquired · Higher severity",
+        preferred: [
+          { drug: "Piperacillin–Tazobactam", trade: "Zosyn", note: "Highest abscess penetration; covers enterococci" },
+          { drug: "Cefepime + Metronidazole", trade: "Maxipime + Flagyl", note: "Lowest all-cause mortality in meta-analysis" },
+          { drug: "Imipenem–Cilastatin", trade: "Primaxin", note: "Monotherapy; reserve for resistant organisms" },
+          { drug: "Meropenem", trade: "Merrem", note: "Preferred if ESBL suspected" }
+        ],
+        alternatives: [
+          { drug: "Ceftazidime + Metronidazole", trade: "Fortaz + Flagyl", note: "+ Ampicillin if enterococcal coverage needed" }
+        ],
+        coverageTypes: ["gn", "ana", "gp"], duration: 4,
+        durationNote: "≤4 days; up to 8 days if ICU (SIS 2024)"
+      },
+      allergy: {
+        title: "Higher-Risk — β-Lactam Allergy",
+        context: "β-Lactam allergy · Community-acquired · Higher severity",
+        preferred: [
+          { drug: "Aztreonam + Metronidazole + Vancomycin", trade: "Azactam + Flagyl + Vancocin", note: "Complete GN/anaerobe/GP cover" }
+        ],
+        alternatives: [],
+        coverageTypes: ["gn", "ana", "gp"], duration: 4,
+        durationNote: "≤4 days; up to 8 days if ICU"
+      }
+    }
+  },
+  healthcare: {
+    lower: {
+      none: {
+        title: "Healthcare-Associated",
+        context: "No β-lactam allergy · Healthcare-associated · Standard risk",
+        preferred: [
+          { drug: "Piperacillin–Tazobactam ± Vancomycin", trade: "Zosyn ± Vancocin", note: "Add vancomycin if MRSA risk" },
+          { drug: "Meropenem + Ampicillin", trade: "Merrem + Principen", note: "For MDRO risk" }
+        ],
+        alternatives: [
+          { drug: "Ceftazidime–Avibactam + Metronidazole", trade: "Avycaz + Flagyl", note: "For confirmed ESBL/resistant organisms" }
+        ],
+        coverageTypes: ["gn", "ana", "gp", "fun"], duration: 4,
+        durationNote: "≤4 days; consider Candida coverage if critically ill",
+        notice: "Consider empiric echinocandin if ICU + prior broad-spectrum abx + upper GI perforation."
+      },
+      allergy: {
+        title: "Healthcare-Associated — β-Lactam Allergy",
+        context: "β-Lactam allergy · Healthcare-associated",
+        preferred: [
+          { drug: "Aztreonam + Metronidazole + Vancomycin", trade: "Azactam + Flagyl + Vancocin", note: "Aztreonam minimal cross-reactivity" }
+        ],
+        alternatives: [
+          { drug: "Tigecycline + Colistin", trade: "Tygacil + Coly-Mycin", note: "Last resort — high mortality with tigecycline" }
+        ],
+        coverageTypes: ["gn", "ana", "gp"], duration: 4,
+        durationNote: "≤4 days after source control"
+      }
+    },
+    higher: {
+      none: {
+        title: "Healthcare-Associated — Critically Ill",
+        context: "No β-lactam allergy · ICU / MDRO suspected",
+        preferred: [
+          { drug: "Meropenem + Vancomycin", trade: "Merrem + Vancocin", note: "Broadest cover; de-escalate with cultures" },
+          { drug: "Imipenem–Cilastatin + Vancomycin", trade: "Primaxin + Vancocin", note: "Alternative to meropenem" }
+        ],
+        alternatives: [
+          { drug: "Ceftazidime–Avibactam + Metronidazole + Vancomycin", trade: "Avycaz + Flagyl + Vancocin", note: "Carbapenem-sparing if ESBL confirmed" }
+        ],
+        coverageTypes: ["gn", "gp", "fun"], duration: 8,
+        durationNote: "≤8 days after source control (SIS 2024); reassess daily",
+        notice: "Empiric antifungal (micafungin/caspofungin) recommended in critically ill with upper GI source."
+      },
+      allergy: {
+        title: "Healthcare-Associated, Critically Ill — β-Lactam Allergy",
+        context: "β-Lactam allergy · ICU / MDRO suspected",
+        preferred: [
+          { drug: "Aztreonam + Metronidazole + Vancomycin + Echinocandin", trade: "Azactam + Flagyl + Vancocin + Micafungin", note: "Full empiric cover" }
+        ],
+        alternatives: [],
+        coverageTypes: ["gn", "ana", "gp", "fun"], duration: 8,
+        durationNote: "≤8 days; ID consultation strongly recommended"
+      }
+    }
+  }
+};
+
+const COVERAGE_GROUPS = [
+  { group: "Gram-Negative", pathogens: [
+    { name: "E. coli",         CTX:4,ERT:4,PIP:4,FEP:4,MER:4,CIP:3,AZT:4,CAZ:4,MTZ:1 },
+    { name: "E. coli (ESBL)",  CTX:1,ERT:4,PIP:2,FEP:2,MER:4,CIP:2,AZT:1,CAZ:4,MTZ:1 },
+    { name: "K. pneumoniae",   CTX:4,ERT:4,PIP:4,FEP:4,MER:4,CIP:3,AZT:4,CAZ:4,MTZ:1 },
+    { name: "Pseudomonas",     CTX:1,ERT:1,PIP:4,FEP:4,MER:4,CIP:4,AZT:4,CAZ:4,MTZ:1 },
+    { name: "Enterobacter",    CTX:2,ERT:4,PIP:3,FEP:4,MER:4,CIP:3,AZT:2,CAZ:4,MTZ:1 }
+  ]},
+  { group: "Gram-Positive", pathogens: [
+    { name: "Strep anginosus", CTX:4,ERT:4,PIP:4,FEP:4,MER:4,CIP:3,AZT:1,CAZ:1,MTZ:1 },
+    { name: "E. faecalis",     CTX:1,ERT:1,PIP:4,FEP:1,MER:1,CIP:2,AZT:1,CAZ:1,MTZ:1 },
+    { name: "MRSA",            CTX:1,ERT:1,PIP:1,FEP:1,MER:1,CIP:1,AZT:1,CAZ:1,MTZ:1 }
+  ]},
+  { group: "Anaerobes", pathogens: [
+    { name: "B. fragilis",         CTX:1,ERT:4,PIP:4,FEP:1,MER:4,CIP:1,AZT:1,CAZ:1,MTZ:4 },
+    { name: "Peptostreptococcus",  CTX:4,ERT:4,PIP:4,FEP:4,MER:4,CIP:2,AZT:1,CAZ:1,MTZ:4 },
+    { name: "Clostridium",         CTX:3,ERT:4,PIP:4,FEP:3,MER:4,CIP:1,AZT:1,CAZ:1,MTZ:4 }
+  ]},
+  { group: "Fungi", pathogens: [
+    { name: "Candida spp.", note: "Echinocandin required", CTX:1,ERT:1,PIP:1,FEP:1,MER:1,CIP:1,AZT:1,CAZ:1,MTZ:1 }
+  ]}
+];
+const COV_DRUGS = ["CTX","ERT","PIP","FEP","MER","CIP","AZT","CAZ","MTZ"];
+
+const SOURCE_DETAILS = {
+  "Appendicitis": {
+    subtitle: "Perforated appendicitis — leading community-acquired source",
+    organisms: [
+      { name: "Escherichia coli", note: "~46% of isolates; dominant pathogen" },
+      { name: "Streptococcus anginosus group", note: "Abscess-forming; common in young patients" },
+      { name: "Bacteroides fragilis group", note: "Predominant anaerobe with perforation" },
+      { name: "Peptostreptococcus spp.", note: "Gram-positive anaerobe" },
+      { name: "Klebsiella pneumoniae", note: "~10% of isolates" }
+    ],
+    preferred: [
+      { drug: "Ceftriaxone + Metronidazole", trade: "Rocephin + Flagyl", note: "First-line, community-acquired" },
+      { drug: "Ertapenem", trade: "Invanz", note: "Monotherapy alternative" }
+    ],
+    alternatives: [
+      { drug: "Piperacillin–Tazobactam", trade: "Zosyn", note: "If higher severity or ESBL concern" },
+      { drug: "Ciprofloxacin + Metronidazole", trade: "Cipro + Flagyl", note: "β-lactam allergy" }
+    ],
+    duration: "≤4 days after source control (appendectomy/drainage). ≤24 hrs if non-perforated."
+  },
+  "Cholecystitis": {
+    subtitle: "Complicated cholecystitis with biliary perforation or infection",
+    organisms: [
+      { name: "Escherichia coli", note: "Most common biliary pathogen" },
+      { name: "Klebsiella pneumoniae", note: "Common in biliary infections" },
+      { name: "Enterococcus faecalis", note: "Requires pip-tazo or IMP for coverage" },
+      { name: "Bacteroides fragilis group", note: "Gangrenous / perforated cholecystitis" },
+      { name: "Clostridium spp.", note: "Emphysematous cholecystitis" }
+    ],
+    preferred: [
+      { drug: "Piperacillin–Tazobactam", trade: "Zosyn", note: "Covers enterococci; higher risk" },
+      { drug: "Ceftriaxone + Metronidazole", trade: "Rocephin + Flagyl", note: "Lower-risk, community-acquired" }
+    ],
+    alternatives: [
+      { drug: "Ertapenem", trade: "Invanz", note: "Does NOT cover Enterococcus" },
+      { drug: "Imipenem–Cilastatin", trade: "Primaxin", note: "Covers Enterococcus; higher severity" }
+    ],
+    duration: "≤24 hrs if uncomplicated. ≤4 days if perforated/abscess with source control."
+  },
+  "Diverticulitis": {
+    subtitle: "Perforated diverticulitis — tends to harbor resistant organisms",
+    organisms: [
+      { name: "Escherichia coli", note: "Dominant; ESBL-producing strains increasing" },
+      { name: "Bacteroides fragilis group", note: "Predominant anaerobe; distal GI" },
+      { name: "Enterococcus spp.", note: "More common vs. proximal GI sources" },
+      { name: "Klebsiella pneumoniae", note: "Including ESBL-producing strains" },
+      { name: "Clostridium spp.", note: "Anaerobic; distal GI flora" }
+    ],
+    preferred: [
+      { drug: "Piperacillin–Tazobactam", trade: "Zosyn", note: "Higher-risk or elderly patients" },
+      { drug: "Ceftriaxone + Metronidazole", trade: "Rocephin + Flagyl", note: "Lower-risk, community-acquired" }
+    ],
+    alternatives: [
+      { drug: "Meropenem", trade: "Merrem", note: "If ESBL suspected" },
+      { drug: "Ceftazidime–Avibactam + Metronidazole", trade: "Avycaz + Flagyl", note: "Confirmed ESBL or carbapenem-sparing" }
+    ],
+    duration: "≤4 days after source control. Drain + antibiotics for contained abscesses ≥4 cm."
+  },
+  "Postoperative": {
+    subtitle: "Post-surgical IAI — Crohn's, hepatobiliary, colorectal surgery",
+    organisms: [
+      { name: "Enterococcus spp. (incl. VRE)", note: "Increased vs. community-acquired" },
+      { name: "Staphylococcus aureus (MRSA)", note: "After abdominal wall procedures" },
+      { name: "Pseudomonas aeruginosa", note: "Prior antibiotics, prolonged hospitalization" },
+      { name: "Candida spp.", note: "After broad-spectrum abx; upper GI leak" },
+      { name: "ESBL Enterobacteriaceae", note: "Prior antibiotic exposure" }
+    ],
+    preferred: [
+      { drug: "Piperacillin–Tazobactam ± Vancomycin", trade: "Zosyn ± Vancocin", note: "Add vancomycin for MRSA risk" },
+      { drug: "Meropenem + Vancomycin", trade: "Merrem + Vancocin", note: "If MDRO or critically ill" }
+    ],
+    alternatives: [
+      { drug: "Ceftazidime–Avibactam + Metronidazole", trade: "Avycaz + Flagyl", note: "Carbapenem-sparing for ESBL" },
+      { drug: "Echinocandin (add-on)", trade: "Micafungin / Caspofungin", note: "If Candida peritonitis risk" }
+    ],
+    duration: "≤4 days; up to ≤8 days if ICU (SIS 2024). ID consultation recommended."
+  },
+  "Pyogenic Liver Abscess": {
+    subtitle: "Most common visceral abscess; biliary or hematogenous",
+    organisms: [
+      { name: "Klebsiella pneumoniae", note: "Dominant in Asia-Pacific; risk of metastatic endophthalmitis" },
+      { name: "Escherichia coli", note: "Biliary source; common in Western populations" },
+      { name: "Streptococcus anginosus group", note: "Hematogenous / dental/GI seeding" },
+      { name: "Bacteroides fragilis group", note: "Biliary or portal venous source" },
+      { name: "Enterococcus spp.", note: "Biliary source" }
+    ],
+    preferred: [
+      { drug: "Ceftriaxone + Metronidazole", trade: "Rocephin + Flagyl", note: "Community-acquired; culture-guided preferred" },
+      { drug: "Piperacillin–Tazobactam", trade: "Zosyn", note: "Higher-risk / biliary source" }
+    ],
+    alternatives: [
+      { drug: "Meropenem", trade: "Merrem", note: "Severe sepsis or ESBL Klebsiella" },
+      { drug: "Ciprofloxacin + Metronidazole", trade: "Cipro + Flagyl", note: "β-lactam allergy; oral step-down" }
+    ],
+    duration: "4–6 weeks total (IV then oral). Drainage required for abscesses >3–5 cm."
+  },
+  "Trauma": {
+    subtitle: "Penetrating or blunt abdominal trauma with bowel injury",
+    organisms: [
+      { name: "Escherichia coli", note: "Colonic/small bowel contamination" },
+      { name: "Bacteroides fragilis group", note: "Colonic perforation" },
+      { name: "Enterococcus spp.", note: "Colonic source" },
+      { name: "Staphylococcus aureus", note: "Skin/wound contamination" },
+      { name: "Clostridium spp.", note: "Soil/environmental; open trauma" }
+    ],
+    preferred: [
+      { drug: "Ceftriaxone + Metronidazole", trade: "Rocephin + Flagyl", note: "Perioperative prophylaxis / early treatment" },
+      { drug: "Piperacillin–Tazobactam", trade: "Zosyn", note: "Established infection / delayed presentation" }
+    ],
+    alternatives: [
+      { drug: "Imipenem–Cilastatin", trade: "Primaxin", note: "Heavy fecal contamination" },
+      { drug: "Aztreonam + Metronidazole + Vancomycin", trade: "Azactam + Flagyl + Vancocin", note: "β-lactam allergy" }
+    ],
+    duration: "≤24 hrs if early source control. ≤4 days if established infection. Reassess 48–72 hrs."
+  }
+};
+
+// ── CLOCK ─────────────────────────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  document.getElementById('status-time').textContent =
+    now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+// ── TAB SWITCHING ──────────────────────────────────────────────────────────────
+let activeTab = 'home';
+function switchTab(name, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  const tabBtn = btn || document.getElementById('tab-' + name);
+  if (tabBtn) tabBtn.classList.add('active');
+  activeTab = name;
+  // Reset sources to list view when switching away and back
+  if (name === 'sources') {
+    document.getElementById('source-list-view').style.display = '';
+    document.getElementById('source-detail-view').style.display = 'none';
+  }
+  // Scroll to top
+  document.querySelector('.screen-scroll').scrollTop = 0;
+}
+
+// ── REGIMEN SELECTOR ──────────────────────────────────────────────────────────
+const sels = {};
+function selectStep(stepIndex, value) {
+  const keys = ['community','lower','none'];  // positional defaults (unused)
+  const keyMap = ['acq', 'risk', 'allergy'];
+  sels[keyMap[stepIndex]] = value;
+  if (stepIndex < 2) {
+    document.getElementById('step-' + stepIndex).classList.remove('active');
+    document.getElementById('step-' + (stepIndex + 1)).classList.add('active');
+    document.getElementById('pip-' + stepIndex).classList.remove('active');
+    document.getElementById('pip-' + stepIndex).classList.add('done');
+    document.getElementById('pip-' + (stepIndex + 1)).classList.add('active');
+  } else {
+    showRegimenResult();
+  }
+}
+
+function showRegimenResult() {
+  const regimen = REGIMENS[sels.acq][sels.risk][sels.allergy];
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.step-pip').forEach(p => { p.classList.remove('active'); p.classList.add('done'); });
+
+  document.getElementById('result-label').textContent = 'Recommended Regimen';
+  document.getElementById('result-title').textContent = regimen.title;
+  document.getElementById('result-ctx').textContent = regimen.context;
+
+  const chipLabels = { gn: "Gram-neg", gp: "Gram-pos", ana: "Anaerobes", fun: "Antifungals" };
+  document.getElementById('result-chips').innerHTML =
+    regimen.coverageTypes.map(t => `<span class="chip chip-${t}">${chipLabels[t]}</span>`).join('');
+
+  document.getElementById('result-notice').innerHTML = regimen.notice
+    ? `<div class="notice-box">⚠ ${regimen.notice}</div>` : '';
+
+  document.getElementById('result-preferred').innerHTML = regimen.preferred.map(r =>
+    `<div class="rc-item"><div class="rc-drug">${r.drug}<span class="rc-trade">${r.trade}</span></div><div class="rc-note">${r.note}</div></div>`
+  ).join('');
+
+  if (regimen.alternatives && regimen.alternatives.length) {
+    document.getElementById('alt-card').style.display = 'block';
+    document.getElementById('result-alternatives').innerHTML = regimen.alternatives.map(r =>
+      `<div class="rc-item alt"><div class="rc-drug">${r.drug}<span class="rc-trade">${r.trade}</span></div><div class="rc-note">${r.note}</div></div>`
+    ).join('');
+  } else {
+    document.getElementById('alt-card').style.display = 'none';
+  }
+
+  const durSuffix = regimen.duration > 10 ? 'days' : '';
+  document.getElementById('result-dur-num').textContent = regimen.duration;
+  document.getElementById('result-dur-note').textContent = regimen.durationNote;
+  document.getElementById('result-panel').classList.add('active');
+
+  // Scroll to result
+  document.querySelector('.screen-scroll').scrollTop = 0;
+}
+
+function restartSelector() {
+  Object.keys(sels).forEach(k => delete sels[k]);
+  document.getElementById('result-panel').classList.remove('active');
+  document.querySelectorAll('.step-panel').forEach((p, i) => p.classList.toggle('active', i === 0));
+  document.querySelectorAll('.step-pip').forEach((p, i) => {
+    p.classList.remove('done');
+    p.classList.toggle('active', i === 0);
+  });
+  document.querySelector('.screen-scroll').scrollTop = 0;
+}
+
+// ── COVERAGE TABLE ────────────────────────────────────────────────────────────
+function buildCoverageTable() {
+  const dots = {
+    4: '<span class="d4">●</span>',
+    3: '<span class="d3">◐</span>',
+    2: '<span class="d2">○</span>',
+    1: '<span class="d1">–</span>'
+  };
+  let html = '';
+  COVERAGE_GROUPS.forEach(g => {
+    html += `<tr class="group-hdr"><td colspan="10">${g.group}</td></tr>`;
+    g.pathogens.forEach(p => {
+      const sub = p.note ? `<br><span style="font-size:10px;color:var(--ink-light);font-style:italic">${p.note}</span>` : '';
+      html += `<tr><td>${p.name}${sub}</td>`;
+      COV_DRUGS.forEach(d => { html += `<td>${dots[p[d]] || dots[1]}</td>`; });
+      html += '</tr>';
+    });
+  });
+  document.getElementById('cov-tbody').innerHTML = html;
+}
+
+// ── SOURCE LIST ───────────────────────────────────────────────────────────────
+const SOURCE_ICONS = {
+  "Appendicitis": '<path d="M12 2a10 10 0 100 20A10 10 0 0012 2z"/><path d="M12 8v4l3 3"/>',
+  "Cholecystitis": '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  "Diverticulitis": '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
+  "Postoperative": '<path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
+  "Pyogenic Liver Abscess": '<path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>',
+  "Trauma": '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'
+};
+
+function buildSourceList() {
+  const list = document.getElementById('source-list');
+  list.innerHTML = Object.keys(SOURCE_DETAILS).map(name => {
+    const d = SOURCE_DETAILS[name];
+    const icon = SOURCE_ICONS[name] || '<circle cx="12" cy="12" r="10"/>';
+    return `<div class="list-row" onclick="showSource('${name}')">
+      <div class="list-row-icon">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--crimson)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>
+      </div>
+      <div class="list-row-content">
+        <div class="list-row-title">${name}</div>
+        <div class="list-row-sub">${d.subtitle}</div>
+      </div>
+      <div class="list-row-chevron">›</div>
+    </div>`;
+  }).join('');
+}
+
+function showSource(name) {
+  const d = SOURCE_DETAILS[name];
+  document.getElementById('detail-title').textContent = name;
+
+  const orgRows = d.organisms.map(o =>
+    `<div class="detail-org-row"><div class="detail-org-dot"></div><div><div class="detail-org-name">${o.name}</div><div class="detail-org-note">${o.note}</div></div></div>`
+  ).join('');
+
+  const prefRows = d.preferred.map(r =>
+    `<div class="detail-drug-row"><div class="detail-drug-name">${r.drug}<span class="detail-drug-trade">${r.trade}</span></div><div class="detail-drug-note">${r.note}</div></div>`
+  ).join('');
+
+  const altRows = d.alternatives.length ? d.alternatives.map(r =>
+    `<div class="detail-drug-row alt"><div class="detail-drug-name">${r.drug}<span class="detail-drug-trade">${r.trade}</span></div><div class="detail-drug-note">${r.note}</div></div>`
+  ).join('') : '';
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-org-section">
+      <div class="detail-section-hdr">Key Organisms</div>
+      ${orgRows}
+    </div>
+    <div class="detail-section-hdr" style="padding:10px 16px 4px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-light)">Preferred Regimens</div>
+    <div class="detail-drug-card">${prefRows}</div>
+    ${altRows ? `<div class="detail-section-hdr" style="padding:4px 16px 4px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-light)">Alternatives</div><div class="detail-drug-card">${altRows}</div>` : ''}
+    <div class="detail-dur-box">
+      <div class="detail-dur-label">Duration</div>
+      <div class="detail-dur-text">${d.duration}</div>
+    </div>
+    <div class="app-footer"><strong>ARCH Med PFA Project</strong> · Research &amp; Investigational Use Only</div>
+  `;
+
+  document.getElementById('source-list-view').style.display = 'none';
+  document.getElementById('source-detail-view').style.display = 'block';
+  document.querySelector('.screen-scroll').scrollTop = 0;
+}
+
+function backToSources() {
+  document.getElementById('source-list-view').style.display = '';
+  document.getElementById('source-detail-view').style.display = 'none';
+  document.querySelector('.screen-scroll').scrollTop = 0;
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+buildCoverageTable();
+buildSourceList();
+</script>
+
+</body>
+</html>

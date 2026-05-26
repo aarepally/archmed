@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ARCH Med — Mobile App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream:        oklch(97% 0.012 75);
+    --cream-dark:   oklch(93% 0.016 70);
+    --cream-mid:    oklch(89% 0.020 68);
+    --cream-border: oklch(84% 0.022 65);
+    --ink:          oklch(22% 0.015 50);
+    --ink-mid:      oklch(42% 0.012 50);
+    --ink-light:    oklch(62% 0.010 50);
+    --crimson:      oklch(42% 0.12 25);
+    --crimson-light:oklch(93% 0.04 25);
+    --crimson-mid:  oklch(68% 0.09 25);
+    --teal:         oklch(48% 0.10 185);
+    --teal-light:   oklch(92% 0.04 185);
+    --teal-mid:     oklch(62% 0.08 185);
+    --gold:         oklch(60% 0.10 75);
+    --gold-light:   oklch(94% 0.04 75);
+    --ep-blue:      oklch(38% 0.14 240);
+    --ep-light:     oklch(92% 0.04 240);
+    --serif:  'Lora', Georgia, serif;
+    --sans:   'Source Sans 3', system-ui, sans-serif;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: oklch(85% 0.018 65);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--sans);
+    overflow: hidden;
+  }
+
+  /* ── PHONE SHELL ── */
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: var(--cream);
+    border-radius: 50px;
+    box-shadow:
+      0 0 0 1px oklch(70% 0.02 65),
+      0 0 0 10px oklch(20% 0.01 50),
+      0 0 0 11px oklch(35% 0.01 50),
+      0 32px 80px rgba(0,0,0,0.45);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  /* status bar */
+  .status-bar {
+    height: 50px; background: var(--ink);
+    display: flex; align-items: flex-end; justify-content: space-between;
+    padding: 0 28px 10px; flex-shrink: 0;
+  }
+  .status-time { font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--cream); }
+  .status-icons { display: flex; align-items: center; gap: 6px; }
+  .status-icons svg { width: 16px; height: 16px; }
+
+  /* dynamic island */
+  .dynamic-island {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 34px; background: #000;
+    border-radius: 20px; z-index: 20;
+  }
+
+  /* ── SCREEN AREA ── */
+  .screen {
+    flex: 1; overflow: hidden;
+    display: flex; flex-direction: column;
+    background: var(--cream);
+    min-height: 0;
+  }
+
+  /* ── NAV HEADER ── */
+  .nav-header {
+    background: var(--ink);
+    padding: 14px 20px 14px;
+    display: flex; align-items: center; gap: 12px;
+    flex-shrink: 0;
+  }
+  .nav-back-btn {
+    background: oklch(32% 0.01 50); border: 1px solid oklch(40% 0.01 50);
+    border-radius: 8px; cursor: pointer;
+    color: var(--cream); font-size: 13px; font-weight: 600;
+    line-height: 1; padding: 6px 12px 6px 8px;
+    display: flex; align-items: center; gap: 4px;
+    flex-shrink: 0; font-family: var(--sans);
+    transition: background 0.15s;
+  }
+  .nav-back-btn:active { background: oklch(40% 0.01 50); }
+  .nav-title {
+    font-family: var(--serif); font-size: 18px; font-weight: 600;
+    color: var(--cream); flex: 1;
+  }
+  .nav-badge {
+    font-family: var(--sans); font-size: 10px; font-weight: 600;
+    padding: 3px 8px; border-radius: 10px; letter-spacing: 0.05em;
+  }
+  .nav-badge.abx { background: var(--crimson-light); color: var(--crimson); }
+  .nav-badge.ep  { background: var(--ep-light); color: var(--ep-blue); }
+
+  /* ── SCROLL BODY ── */
+  .scroll-body {
+    flex: 1; overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
+  }
+  .scroll-body::-webkit-scrollbar { display: none; }
+
+  /* ── BOTTOM TAB BAR ── */
+  .tab-bar {
+    height: 80px;
+    background: var(--ink);
+    display: flex; align-items: flex-start;
+    padding-top: 10px;
+    border-top: 1px solid oklch(32% 0.01 50);
+    flex-shrink: 0;
+  }
+  .tab-item {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; gap: 4px;
+    cursor: pointer; padding: 4px 0;
+    transition: opacity 0.15s;
+    background: none; border: none;
+  }
+  .tab-item:active { opacity: 0.6; }
+  .tab-icon {
+    width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tab-icon svg { width: 22px; height: 22px; }
+  .tab-label {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.02em;
+    color: oklch(55% 0.01 50);
+    transition: color 0.15s;
+  }
+  .tab-item.active .tab-label { color: var(--cream); }
+  .tab-item.active .tab-icon svg { stroke: var(--cream); }
+  .tab-item:not(.active) .tab-icon svg { stroke: oklch(48% 0.01 50); }
+
+  /* ── HUB SCREEN ── */
+  .hub-hero {
+    background: var(--ink);
+    padding: 28px 24px 32px;
+    color: var(--cream);
+  }
+  .hub-wordmark {
+    font-family: var(--sans); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: oklch(60% 0.01 50); margin-bottom: 10px;
+  }
+  .hub-title {
+    font-family: var(--serif); font-size: 26px; font-weight: 700;
+    line-height: 1.15; margin-bottom: 6px;
+  }
+  .hub-sub { font-size: 13px; color: oklch(65% 0.01 50); }
+
+  .hub-cards { padding: 20px 16px; display: flex; flex-direction: column; gap: 14px; }
+  .hub-card {
+    border-radius: 16px; padding: 20px;
+    cursor: pointer; border: none; text-align: left;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .hub-card:active { transform: scale(0.98); }
+  .hub-card.abx { background: var(--crimson); }
+  .hub-card.ep  { background: var(--ep-blue); }
+  .hub-card-tag {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; opacity: 0.7; color: #fff;
+  }
+  .hub-card-title {
+    font-family: var(--serif); font-size: 20px; font-weight: 700;
+    color: #fff; line-height: 1.2;
+  }
+  .hub-card-desc { font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.5; }
+  .hub-card-cta {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 4px;
+  }
+  .hub-card-cta span { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.9); }
+  .hub-card-cta svg { width: 18px; height: 18px; stroke: rgba(255,255,255,0.9); }
+
+  /* pills row */
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 16px 16px 4px; }
+  .pill {
+    font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 20px;
+    border: 1px solid var(--cream-border); color: var(--ink-mid);
+    background: var(--cream-dark); cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pill.active-abx { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+  .pill.active-ep  { background: var(--ep-blue);  border-color: var(--ep-blue);  color: #fff; }
+
+  /* ── SECTION HEADERS ── */
+  .section-hd {
+    padding: 20px 16px 8px;
+    font-family: var(--serif); font-size: 17px; font-weight: 700;
+    color: var(--ink);
+  }
+  .section-sub {
+    padding: 0 16px 12px;
+    font-size: 13px; color: var(--ink-light); line-height: 1.5;
+  }
+  .divider { height: 1px; background: var(--cream-border); margin: 4px 0; }
+
+  /* ── LIST ROWS ── */
+  .list-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; cursor: pointer;
+    border-bottom: 1px solid var(--cream-border);
+    transition: background 0.1s;
+  }
+  .list-row:active { background: var(--cream-dark); }
+  .list-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .list-content { flex: 1; min-width: 0; }
+  .list-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .list-sub { font-size: 12px; color: var(--ink-light); margin-top: 1px; }
+  .list-chevron { color: var(--ink-light); font-size: 18px; }
+
+  /* ── STEP CARDS (antibiotic selector) ── */
+  .step-card {
+    margin: 12px 16px; border-radius: 14px;
+    overflow: hidden; border: 1px solid var(--cream-border);
+  }
+  .step-head {
+    background: var(--ink); padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--crimson); color: #fff;
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-head-title { font-size: 14px; font-weight: 600; color: var(--cream); }
+  .step-body { background: var(--cream); padding: 14px 16px; }
+  .option-btn {
+    display: block; width: 100%;
+    background: var(--cream-dark); border: 1px solid var(--cream-border);
+    border-radius: 10px; padding: 11px 14px; margin-bottom: 8px;
+    text-align: left; cursor: pointer; transition: all 0.15s;
+    font-family: var(--sans); font-size: 13.5px; color: var(--ink);
+    font-weight: 500;
+  }
+  .option-btn:last-child { margin-bottom: 0; }
+  .option-btn:active, .option-btn.selected { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+  .option-btn .opt-sub { font-size: 11px; color: var(--ink-light); margin-top: 2px; font-weight: 400; }
+  .option-btn.selected .opt-sub { color: oklch(65% 0.01 50); }
+
+  /* result card */
+  .result-card {
+    margin: 12px 16px; border-radius: 14px;
+    overflow: hidden; border: 2px solid var(--crimson);
+  }
+  .result-head {
+    background: var(--crimson); padding: 14px 16px;
+  }
+  .result-head-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: rgba(255,255,255,0.7); text-transform: uppercase; margin-bottom: 4px; }
+  .result-head-title { font-family: var(--serif); font-size: 18px; font-weight: 700; color: #fff; }
+  .result-head-ctx { font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 3px; }
+  .result-body { background: var(--cream); padding: 14px 16px; }
+  .rx-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--crimson); margin-bottom: 8px; }
+  .rx-item {
+    background: var(--cream-dark); border-radius: 10px;
+    padding: 10px 14px; margin-bottom: 8px; border: 1px solid var(--cream-border);
+  }
+  .rx-drug { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .rx-trade { font-size: 11px; color: var(--ink-light); font-style: italic; }
+  .rx-note { font-size: 11px; color: var(--crimson); margin-top: 3px; font-weight: 500; }
+  .coverage-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .chip {
+    font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+    letter-spacing: 0.03em;
+  }
+  .chip.gn  { background: var(--teal-light);  color: var(--teal); }
+  .chip.ana { background: var(--gold-light);  color: var(--gold); }
+  .chip.gp  { background: var(--crimson-light); color: var(--crimson); }
+  .chip.fun { background: var(--ep-light); color: var(--ep-blue); }
+  .dur-box {
+    margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+    background: var(--gold-light); border: 1px solid oklch(82% 0.06 75);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .dur-num { font-family: var(--serif); font-size: 32px; font-weight: 700; color: var(--gold); line-height: 1; }
+  .dur-text { font-size: 12px; color: var(--ink-mid); line-height: 1.4; }
+  .dur-text strong { font-weight: 600; color: var(--ink); display: block; }
+
+  /* ── PARAM TABLE ── */
+  .param-row {
+    padding: 13px 16px; border-bottom: 1px solid var(--cream-border);
+  }
+  .param-name { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .param-vals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .param-val {
+    border-radius: 8px; padding: 8px 10px;
+  }
+  .param-val.re  { background: var(--teal-light); }
+  .param-val.ire { background: oklch(95% 0.04 75); }
+  .param-val-label { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 3px; }
+  .param-val.re  .param-val-label { color: var(--teal); }
+  .param-val.ire .param-val-label { color: var(--gold); }
+  .param-val-num { font-size: 12px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+  .param-note { font-size: 11px; color: var(--ink-light); margin-top: 6px; line-height: 1.4; }
+  .rank-pill {
+    display: inline-block; font-size: 9px; font-weight: 700;
+    padding: 2px 7px; border-radius: 10px; margin-bottom: 4px;
+    background: var(--crimson-light); color: var(--crimson);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── EVIDENCE TABLE ── */
+  .ev-card {
+    margin: 8px 16px; border-radius: 12px;
+    border: 1px solid var(--cream-border); overflow: hidden;
+    background: var(--cream);
+  }
+  .ev-card.new-study { border-left: 3px solid var(--crimson); }
+  .ev-head {
+    padding: 12px 14px; background: var(--cream-dark);
+    display: flex; justify-content: space-between; align-items: flex-start;
+  }
+  .ev-study { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .ev-journal { font-size: 10px; color: var(--ink-light); margin-top: 1px; }
+  .ev-type-badge {
+    font-size: 9px; font-weight: 700; padding: 3px 8px; border-radius: 10px;
+    letter-spacing: 0.06em; flex-shrink: 0;
+  }
+  .ev-type-badge.re  { background: var(--teal-light); color: var(--teal); }
+  .ev-type-badge.ire { background: oklch(95% 0.04 75); color: var(--gold); }
+  .ev-type-badge.safety { background: var(--crimson-light); color: var(--crimson); }
+  .ev-body { padding: 12px 14px; }
+  .ev-pathogen { font-size: 11px; font-weight: 600; color: var(--ep-blue); margin-bottom: 6px; }
+  .ev-result { font-size: 13px; color: var(--ink); line-height: 1.5; font-weight: 500; }
+  .ev-limit { font-size: 11px; color: var(--ink-light); margin-top: 6px; font-style: italic; }
+  .ev-expand { display: none; }
+  .ev-card.expanded .ev-expand { display: block; }
+  .new-star { color: var(--crimson); font-size: 11px; margin-left: 4px; }
+
+  /* ── CALCULATOR ── */
+  .calc-block { padding: 16px; }
+  .calc-input-group { margin-bottom: 20px; }
+  .calc-lbl {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 8px;
+  }
+  .calc-lbl-val { font-family: var(--sans); font-size: 15px; font-weight: 700; color: var(--crimson); }
+  .calc-slider {
+    width: 100%; -webkit-appearance: none; appearance: none;
+    height: 5px; border-radius: 3px;
+    background: var(--cream-mid); outline: none; cursor: pointer;
+  }
+  .calc-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--ink); cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .calc-hint { font-size: 11px; color: var(--ink-light); margin-top: 5px; }
+
+  .calc-result-card {
+    margin: 0 16px 16px; border-radius: 14px; overflow: hidden;
+    border: 2px solid var(--ink);
+  }
+  .calc-result-head {
+    padding: 16px 18px; display: flex; align-items: flex-end; gap: 8px;
+  }
+  .calc-result-num {
+    font-family: var(--serif); font-size: 48px; font-weight: 700;
+    line-height: 1; transition: color 0.3s;
+  }
+  .calc-result-unit { font-size: 14px; color: var(--ink-mid); margin-bottom: 8px; }
+  .calc-result-zone {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+    margin: 0 18px 14px; letter-spacing: 0.04em;
+  }
+  .zone-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .calc-result-body { background: var(--cream-dark); padding: 14px 18px; }
+  .calc-formula-row {
+    font-size: 12px; color: var(--ink-mid); line-height: 1.9;
+    font-family: var(--sans);
+  }
+  .calc-formula-row span { color: var(--crimson); font-weight: 700; }
+  .hurdle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+    background: var(--teal-light); border: 1px solid oklch(80% 0.06 185);
+  }
+  .hurdle-label { font-size: 11px; color: var(--teal); font-weight: 600; }
+  .hurdle-val { font-size: 16px; font-weight: 700; color: var(--teal); font-family: var(--serif); }
+  .calc-interp {
+    margin: 12px 16px; padding: 12px 14px; border-radius: 10px;
+    font-size: 12.5px; color: var(--ink-mid); line-height: 1.55;
+    background: var(--cream-dark); border: 1px solid var(--cream-border);
+  }
+
+  /* ── DURATION SCREEN ── */
+  .stopit-card {
+    margin: 12px 16px; border-radius: 14px;
+    background: var(--ink); padding: 16px;
+    overflow: hidden;
+  }
+  .stopit-title { font-family: var(--serif); font-size: 16px; font-weight: 700; color: var(--cream); margin-bottom: 12px; }
+  .stopit-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .stopit-stat { text-align: center; }
+  .stopit-stat-num { font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--cream); }
+  .stopit-stat-lbl { font-size: 10px; color: oklch(60% 0.01 50); line-height: 1.3; margin-top: 2px; }
+  .stopit-quote {
+    font-family: var(--serif); font-size: 12px; font-style: italic;
+    color: oklch(70% 0.01 50); line-height: 1.5; border-top: 1px solid oklch(35% 0.01 50);
+    padding-top: 10px;
+  }
+  .dur-table-row {
+    padding: 11px 16px; border-bottom: 1px solid var(--cream-border);
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .dur-table-scenario { font-size: 13px; font-weight: 500; color: var(--ink); flex: 1; }
+  .dur-table-right { text-align: right; flex-shrink: 0; }
+  .dur-table-days { font-family: var(--serif); font-size: 15px; font-weight: 700; color: var(--crimson); }
+  .dur-table-guide { font-size: 10px; color: var(--ink-light); margin-top: 2px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-height: 860px) {
+    .phone { transform: scale(0.92); transform-origin: center center; }
+  }
+  @media (max-height: 780px) {
+    .phone { transform: scale(0.80); transform-origin: center center; }
+  }
+  @media (max-width: 430px) {
+    html, body { background: var(--cream); overflow: auto; }
+    .phone {
+      width: 100vw; height: 100vh; border-radius: 0;
+      box-shadow: none; transform: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+
+const { useState, useCallback, useRef, useEffect } = React;
+
+// ── DATA ─────────────────────────────────────────────────────────────────────
+
+const REGIMENS = {
+  community: {
+    lower: {
+      none: { title: "Lower-Risk, Community-Acquired", context: "No β-lactam allergy · Community-acquired · Lower severity",
+        preferred: [{ drug: "Ceftriaxone + Metronidazole", trade: "Rocephin + Flagyl", note: "Most evidence base; preferred first-line" }, { drug: "Ertapenem", trade: "Invanz", note: "Monotherapy; once-daily dosing" }],
+        alternatives: [{ drug: "Moxifloxacin", trade: "Avelox", note: "Monotherapy; oral step-down" }],
+        coverageTypes: ["gn", "ana", "gp"], duration: 4, durationNote: "≤4 days after adequate source control (STOP-IT / SIS 2017)" },
+      allergy: { title: "Lower-Risk — β-Lactam Allergy", context: "β-Lactam allergy · Community-acquired · Lower severity",
+        preferred: [{ drug: "Ciprofloxacin + Metronidazole", trade: "Cipro + Flagyl", note: "Standard β-lactam allergy alternative" }, { drug: "Moxifloxacin", trade: "Avelox", note: "Monotherapy option" }],
+        alternatives: [],
+        coverageTypes: ["gn", "ana", "gp"], duration: 4, durationNote: "≤4 days after adequate source control" }
+    },
+    higher: {
+      none: { title: "Higher-Risk, Community-Acquired", context: "No β-lactam allergy · Community-acquired · Higher severity",
+        preferred: [{ drug: "Piperacillin–Tazobactam", trade: "Zosyn", note: "Highest abscess penetration; covers enterococci" }, { drug: "Cefepime + Metronidazole", trade: "Maxipime + Flagyl", note: "Lowest all-cause mortality in meta-analysis" }, { drug: "Meropenem", trade: "Merrem", note: "Preferred if ESBL suspected" }],
+        alternatives: [{ drug: "Ceftazidime + Metronidazole", trade: "Fortaz + Flagyl", note: "+ Ampicillin if enterococcal coverage needed" }],
+        coverageTypes: ["gn", "ana", "gp"], duration: 4, durationNote: "≤4 days; up to 8 days if ICU (SIS 2024)" },
+      allergy: { title: "Higher-Risk — β-Lactam Allergy", context: "β-Lactam allergy · Community-acquired · Higher severity",
+        preferred: [{ drug: "Aztreonam + Metronidazole + Vancomycin", trade: "Azactam + Flagyl + Vancocin", note: "Complete GN/anaerobe/GP cover" }],
+        alternatives: [],
+        coverageTypes: ["gn", "ana", "gp"], duration: 4, durationNote: "≤4 days; up to 8 days if ICU" }
+    }
+  },
+  healthcare: {
+    lower: {
+      none: { title: "Healthcare-Associated", context: "No β-lactam allergy · Healthcare-associated · Standard risk",
+        preferred: [{ drug: "Piperacillin–Tazobactam ± Vancomycin", trade: "Zosyn ± Vancocin", note: "Add vancomycin if MRSA risk" }, { drug: "Meropenem + Ampicillin", trade: "Merrem + Principen", note: "For MDRO risk" }],
+        alternatives: [{ drug: "Ceftazidime–Avibactam + Metronidazole", trade: "Avycaz + Flagyl", note: "For confirmed ESBL/resistant organisms" }],
+        coverageTypes: ["gn", "ana", "gp", "fun"], duration: 4, durationNote: "≤4 days; consider Candida coverage if critically ill",
+        note: "Consider empiric echinocandin if ICU + prior broad-spectrum abx + upper GI perforation." },
+      allergy: { title: "Healthcare-Associated — β-Lactam Allergy", context: "β-Lactam allergy · Healthcare-associated",
+        preferred: [{ drug: "Aztreonam + Metronidazole + Vancomycin", trade: "Azactam + Flagyl + Vancocin", note: "Aztreonam minimal cross-reactivity" }],
+        alternatives: [],
+        coverageTypes: ["gn", "ana", "gp"], duration: 4, durationNote: "≤4 days after source control" }
+    },
+    higher: {
+      none: { title: "Healthcare-Associated — Critically Ill", context: "No β-lactam allergy · ICU / MDRO suspected",
+        preferred: [{ drug: "Meropenem + Vancomycin", trade: "Merrem + Vancocin", note: "Broadest cover; de-escalate with cultures" }, { drug: "Imipenem–Cilastatin + Vancomycin", trade: "Primaxin + Vancocin", note: "Alternative to meropenem" }],
+        alternatives: [{ drug: "Ceftazidime–Avibactam + Metronidazole + Vancomycin", trade: "Avycaz + Flagyl + Vancocin", note: "Carbapenem-sparing if ESBL confirmed" }],
+        coverageTypes: ["gn", "gp", "fun"], duration: 8, durationNote: "≤8 days after source control (SIS 2024); reassess daily",
+        note: "Empiric antifungal (micafungin/caspofungin) recommended in critically ill with upper GI source." },
+      allergy: { title: "Healthcare-Associated, Critically Ill — β-Lactam Allergy", context: "β-Lactam allergy · ICU / MDRO suspected",
+        preferred: [{ drug: "Aztreonam + Metronidazole + Vancomycin + Echinocandin", trade: "Azactam + Flagyl + Vancocin + Micafungin", note: "Full empiric cover" }],
+        alternatives: [],
+        coverageTypes: ["gn", "ana", "gp", "fun"], duration: 8, durationNote: "≤8 days; ID consultation strongly recommended" }
+    }
+  }
+};
+
+const STEPS = [
+{ id: "acquisition", tag: "Step 1 of 3", question: "Where was this infection acquired?",
+  options: [{ value: "community", label: "Community-acquired", sub: "No healthcare contact in prior 90 days" }, { value: "healthcare", label: "Healthcare-associated", sub: "Hospitalized, recent surgery, prior antibiotics, or long-term care" }] },
+{ id: "risk", tag: "Step 2 of 3", question: "What is the patient's risk level?",
+  options: [{ value: "lower", label: "Lower risk", sub: "Stable, no ICU, APACHE II < 10" }, { value: "higher", label: "Higher risk / critically ill", sub: "ICU, APACHE II ≥ 10, immunosuppressed, MDRO concern" }] },
+{ id: "allergy", tag: "Step 3 of 3", question: "Significant β-lactam allergy?",
+  options: [{ value: "none", label: "No allergy", sub: "No documented penicillin / cephalosporin / carbapenem allergy" }, { value: "allergy", label: "β-Lactam allergy", sub: "Documented allergy — avoid penicillins, cephalosporins, carbapenems" }] }
+];
+
+const SOURCE_DETAILS = {
+  "Appendicitis": { subtitle: "Perforated appendicitis — leading community-acquired source",
+    organisms: [{ name: "Escherichia coli", note: "~46% of isolates; dominant pathogen" }, { name: "Streptococcus anginosus group", note: "Abscess-forming; common in young patients" }, { name: "Bacteroides fragilis group", note: "Predominant anaerobe with perforation" }, { name: "Peptostreptococcus spp.", note: "Gram-positive anaerobe" }, { name: "Klebsiella pneumoniae", note: "~10% of isolates" }],
+    preferred: [{ drug: "Ceftriaxone + Metronidazole", trade: "Rocephin + Flagyl", note: "First-line, community-acquired" }, { drug: "Ertapenem", trade: "Invanz", note: "Monotherapy alternative" }],
+    alternatives: [{ drug: "Piperacillin–Tazobactam", trade: "Zosyn", note: "If higher severity or ESBL concern" }, { drug: "Ciprofloxacin + Metronidazole", trade: "Cipro + Flagyl", note: "β-lactam allergy" }],
+    duration: "≤4 days after source control. ≤24 hrs if non-perforated." },
+  "Cholecystitis": { subtitle: "Complicated cholecystitis with biliary perforation or infection",
+    organisms: [{ name: "Escherichia coli", note: "Most common biliary pathogen" }, { name: "Klebsiella pneumoniae", note: "Common in biliary infections" }, { name: "Enterococcus faecalis", note: "Requires pip-tazo or IMP for coverage" }, { name: "Bacteroides fragilis group", note: "Gangrenous / perforated cholecystitis" }, { name: "Clostridium spp.", note: "Emphysematous cholecystitis" }],
+    preferred: [{ drug: "Piperacillin–Tazobactam", trade: "Zosyn", note: "Covers enterococci; higher risk" }, { drug: "Ceftriaxone + Metronidazole", trade: "Rocephin + Flagyl", note: "Lower-risk, community-acquired" }],
+    alternatives: [{ drug: "Ertapenem", trade: "Invanz", note: "Does NOT cover Enterococcus" }, { drug: "Imipenem–Cilastatin", trade: "Primaxin", note: "Covers Enterococcus; higher severity" }],
+    duration: "≤24 hrs if uncomplicated. ≤4 days if perforated/abscess with source control." },
+  "Diverticulitis": { subtitle: "Perforated diverticulitis — tends to harbor resistant organisms",
+    organisms: [{ name: "Escherichia coli", note: "Dominant; ESBL-producing strains increasing" }, { name: "Bacteroides fragilis group", note: "Predominant anaerobe; distal GI" }, { name: "Enterococcus spp.", note: "More common vs. proximal GI sources" }, { name: "Klebsiella pneumoniae", note: "Including ESBL-producing strains" }, { name: "Clostridium spp.", note: "Anaerobic; distal GI flora" }],
+    preferred: [{ drug: "Piperacillin–Tazobactam", trade: "Zosyn", note: "Higher-risk or elderly patients" }, { drug: "Ceftriaxone + Metronidazole", trade: "Rocephin + Flagyl", note: "Lower-risk, community-acquired" }],
+    alternatives: [{ drug: "Meropenem", trade: "Merrem", note: "If ESBL suspected" }, { drug: "Ceftazidime–Avibactam + Metronidazole", trade: "Avycaz + Flagyl", note: "Confirmed ESBL or carbapenem-sparing" }],
+    duration: "≤4 days after source control. Drain + antibiotics for contained abscesses ≥4 cm." },
+  "Postoperative": { subtitle: "Post-surgical IAI — Crohn's, hepatobiliary, colorectal surgery",
+    organisms: [{ name: "Enterococcus spp. (incl. VRE)", note: "Increased vs. community-acquired" }, { name: "Staphylococcus aureus (MRSA)", note: "After abdominal wall procedures" }, { name: "Pseudomonas aeruginosa", note: "Prior antibiotics, prolonged hospitalization" }, { name: "Candida spp.", note: "After broad-spectrum abx; upper GI leak" }, { name: "ESBL Enterobacteriaceae", note: "Prior antibiotic exposure" }],
+    preferred: [{ drug: "Piperacillin–Tazobactam ± Vancomycin", trade: "Zosyn ± Vancocin", note: "Add vancomycin for MRSA risk" }, { drug: "Meropenem + Vancomycin", trade: "Merrem + Vancocin", note: "If MDRO or critically ill" }],
+    alternatives: [{ drug: "Ceftazidime–Avibactam + Metronidazole", trade: "Avycaz + Flagyl", note: "Carbapenem-sparing for ESBL" }, { drug: "Echinocandin (add-on)", trade: "Micafungin / Caspofungin", note: "If Candida peritonitis risk" }],
+    duration: "≤4 days; up to ≤8 days if ICU (SIS 2024). ID consultation recommended." },
+  "Pyogenic Liver Abscess": { subtitle: "Most common visceral abscess; biliary or hematogenous",
+    organisms: [{ name: "Klebsiella pneumoniae", note: "Dominant in Asia-Pacific; risk of metastatic endophthalmitis" }, { name: "Escherichia coli", note: "Biliary source; common in Western populations" }, { name: "Streptococcus anginosus group", note: "Hematogenous / dental/GI seeding" }, { name: "Bacteroides fragilis group", note: "Biliary or portal venous source" }, { name: "Enterococcus spp.", note: "Biliary source" }],
+    preferred: [{ drug: "Ceftriaxone + Metronidazole", trade: "Rocephin + Flagyl", note: "Community-acquired; culture-guided preferred" }, { drug: "Piperacillin–Tazobactam", trade: "Zosyn", note: "Higher-risk / biliary source" }],
+    alternatives: [{ drug: "Meropenem", trade: "Merrem", note: "Severe sepsis or ESBL Klebsiella" }, { drug: "Ciprofloxacin + Metronidazole", trade: "Cipro + Flagyl", note: "β-lactam allergy; oral step-down" }],
+    duration: "4–6 weeks total (IV then oral). Drainage required for abscesses >3–5 cm." },
+  "Trauma": { subtitle: "Penetrating or blunt abdominal trauma with bowel injury",
+    organisms: [{ name: "Escherichia coli", note: "Colonic/small bowel contamination" }, { name: "Bacteroides fragilis group", note: "Colonic perforation" }, { name: "Enterococcus spp.", note: "Colonic source" }, { name: "Staphylococcus aureus", note: "Skin/wound contamination" }, { name: "Clostridium spp.", note: "Soil/environmental; open trauma" }],
+    preferred: [{ drug: "Ceftriaxone + Metronidazole", trade: "Rocephin + Flagyl", note: "Perioperative prophylaxis / early treatment" }, { drug: "Piperacillin–Tazobactam", trade: "Zosyn", note: "Established infection / delayed presentation" }],
+    alternatives: [{ drug: "Imipenem–Cilastatin", trade: "Primaxin", note: "Heavy fecal contamination" }, { drug: "Aztreonam + Metronidazole + Vancomycin", trade: "Azactam + Flagyl + Vancocin", note: "β-lactam allergy" }],
+    duration: "≤24 hrs if early source control. ≤4 days if established infection. Reassess 48–72 hrs." }
+};
+
+const COVERAGE_GROUPS = [
+{ group: "Gram-Negative", pathogens: [
+  { name: "E. coli", CTX: 4, ERT: 4, PIP: 4, FEP: 4, MER: 4, CIP: 3, AZT: 4, CAZ: 4, MTZ: 1 },
+  { name: "E. coli (ESBL)", CTX: 1, ERT: 4, PIP: 2, FEP: 2, MER: 4, CIP: 2, AZT: 1, CAZ: 4, MTZ: 1 },
+  { name: "K. pneumoniae", CTX: 4, ERT: 4, PIP: 4, FEP: 4, MER: 4, CIP: 3, AZT: 4, CAZ: 4, MTZ: 1 },
+  { name: "Pseudomonas", CTX: 1, ERT: 1, PIP: 4, FEP: 4, MER: 4, CIP: 4, AZT: 4, CAZ: 4, MTZ: 1 },
+  { name: "Enterobacter", CTX: 2, ERT: 4, PIP: 3, FEP: 4, MER: 4, CIP: 3, AZT: 2, CAZ: 4, MTZ: 1 }] },
+{ group: "Gram-Positive", pathogens: [
+  { name: "Strep anginosus", CTX: 4, ERT: 4, PIP: 4, FEP: 4, MER: 4, CIP: 3, AZT: 1, CAZ: 1, MTZ: 1 },
+  { name: "E. faecalis", CTX: 1, ERT: 1, PIP: 4, FEP: 1, MER: 1, CIP: 2, AZT: 1, CAZ: 1, MTZ: 1 },
+  { name: "MRSA", CTX: 1, ERT: 1, PIP: 1, FEP: 1, MER: 1, CIP: 1, AZT: 1, CAZ: 1, MTZ: 1 }] },
+{ group: "Anaerobes", pathogens: [
+  { name: "B. fragilis", CTX: 1, ERT: 4, PIP: 4, FEP: 1, MER: 4, CIP: 1, AZT: 1, CAZ: 1, MTZ: 4 },
+  { name: "Peptostreptococcus", CTX: 4, ERT: 4, PIP: 4, FEP: 4, MER: 4, CIP: 2, AZT: 1, CAZ: 1, MTZ: 4 },
+  { name: "Clostridium", CTX: 3, ERT: 4, PIP: 4, FEP: 3, MER: 4, CIP: 1, AZT: 1, CAZ: 1, MTZ: 4 }] },
+{ group: "Fungi", pathogens: [
+  { name: "Candida spp.", note: "Echinocandin required", CTX: 1, ERT: 1, PIP: 1, FEP: 1, MER: 1, CIP: 1, AZT: 1, CAZ: 1, MTZ: 1 }] }
+];
+
+const COV_DRUGS = ["CTX", "ERT", "PIP", "FEP", "MER", "CIP", "AZT", "CAZ", "MTZ"];
+
+const PARAMS = [
+{ param: "Electric Field Strength", re: "200–600 V/cm", ire: "1,000–3,000 V/cm", note: "Lower RE fields spare host tissue; IRE must exceed lethal threshold", rank: null },
+{ param: "Pulse Duration", re: "10 µs – 10 ms", ire: "50–100 µs", note: "Ranked #1 most important (Rubin 2019). Ec = 962.15 – 9.55(tp) – 1.89(N) + 0.77(I)", rank: 1 },
+{ param: "Number of Pulses", re: "1–10 pulses", ire: "80–100 pulses", note: "Ranked #2. 80 pulses → 5.53 log₁₀ A. baumannii kill in vivo (Golberg 2015)", rank: 2 },
+{ param: "Repetition Rate", re: "1–10 Hz", ire: "Up to 5,000 Hz", note: "Ranked #3 (minimal independent impact, Rubin 2019). Cardiac sync required >1 Hz for IRE", rank: 3 },
+{ param: "Waveform", re: "Monopolar square, sinusoidal, bipolar", ire: "Monopolar/bipolar square; H-FIRE bipolar bursts", note: "H-FIRE eliminates muscle contractions" },
+{ param: "Electrode Geometry", re: "Surface pads, needle arrays", ire: "Parallel needles 1–2 cm spacing; CT/US-guided", note: "RE allows non-invasive delivery; IRE requires percutaneous placement" },
+{ param: "Membrane Resealing", re: "Seconds to minutes", ire: "Permanent — no resealing", note: "6-min vulnerability window for RE antibiotic co-delivery (S. aureus)" },
+{ param: "Anesthesia Required", re: "Often not required", ire: "General anesthesia + neuromuscular blockade", note: "Significant procedural burden limits IRE in critically ill patients" }
+];
+
+const EVIDENCE = [
+{ study: "Rouientan et al., 2026", journal: "JVIR (Letter)", pathogen: "Aliya system / PEF taxonomy", result: "Aliya is high-frequency biphasic IRE — an IRE-based PEF device, not a distinct modality. Proposes monophasic vs. biphasic IRE nomenclature to harmonize IR literature.", limit: "Letter/commentary only — no new experimental data", type: "ire", isNew: true },
+{ study: "Golberg et al., 2015", journal: "J Burn Care Res", pathogen: "MDR Acinetobacter baumannii", result: "5.53 ± 0.30 log₁₀ CFU reduction immediately; tissue architecture preserved.", limit: "Single strain, small animal model only", type: "ire", isNew: true, award: "2014 Lindberg Award" },
+{ study: "Rubin et al., 2019", journal: "Adv Wound Care", pathogen: "P. aeruginosa + S. epidermidis", result: "Ec = 308.8 V/mm (P. aeruginosa); reduced to 155.6 V/mm with antibiotics. R² = 0.868.", limit: "In vitro planktonic cells only", type: "re", isNew: true },
+{ study: "Novickij et al., 2018", journal: "Molecules", pathogen: "MRSA clinical isolate", result: "Doxycycline: 1,000-fold MIC reduction. Gentamicin: complete inactivation. VRSA (vancomycin): NO additive effect.", limit: "VRSA resistance NOT overcome — key patient selection implication", type: "re", isNew: true },
+{ study: "Mohamed et al., 2024", journal: "Appl Microbiol Biotechnol", pathogen: "Klebsiella pneumoniae biofilm", result: "96.5% growth inhibition at resonance frequency (0.8 Hz); biofilm reduction 36–47%.", limit: "In vitro only; optimal frequency varies by strain", type: "re", isNew: false },
+{ study: "Scientific Reports, 2025", journal: "Sci Reports", pathogen: "S. aureus biofilm", result: "~3 log₁₀ reduction within 6-min vulnerability window with vancomycin.", limit: "Window closes in 12 min; no effect at 60-min delay", type: "re", isNew: false },
+{ study: "Stratford et al., 2015", journal: "PMC4729586", pathogen: "MDR P. aeruginosa biofilm", result: "4.8 log₁₀ reduction — near-complete eradication of MDR biofilm.", limit: "IRE-range fields required; tissue damage risk in vivo", type: "ire", isNew: false },
+{ study: "Bhardwaj et al., 2021", journal: "Foods PMC8003612", pathogen: "S. aureus + P. putida", result: "Sublethally injured cells fully resuscitated and regrew in nutrient medium.", limit: "Critical safety concern: re-growth if treatment is incomplete", type: "safety", isNew: false }
+];
+
+const DUR_TABLE = [
+{ scenario: "Adequate source control achieved", dur: "≤4 days", note: "(96 hours)", guideline: "SIS 2017" },
+{ scenario: "Source control not possible", dur: "5–7 days", note: "with reassessment", guideline: "SIS 2017" },
+{ scenario: "Critically ill (ICU)", dur: "≤8 days", note: "after source control", guideline: "SIS 2024" },
+{ scenario: "Perforated appendix (source controlled)", dur: "≤4 days", note: "", guideline: "SIS 2017" },
+{ scenario: "Non-perforated appendix / cholecystitis", dur: "≤24 hrs", note: "prophylaxis only", guideline: "SIS 2017" },
+{ scenario: "Pyogenic liver abscess", dur: "4–6 weeks", note: "IV then oral step-down", guideline: "Expert consensus" }
+];
+
+// ── ICONS ────────────────────────────────────────────────────────────────────
+const icons = {
+  home: <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg>,
+  pill: <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.5 20H4a2 2 0 01-2-2V6a2 2 0 012-2h16a2 2 0 012 2v7" /><path d="M15 18l4 4m0-4l-4 4" /></svg>,
+  clock: <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>,
+  zap: <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>,
+  list: <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>,
+  calc: <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" /><line x1="8" y1="6" x2="16" y2="6" /><line x1="8" y1="10" x2="16" y2="10" /><line x1="8" y1="14" x2="12" y2="14" /><line x1="8" y1="18" x2="10" y2="18" /></svg>,
+  chevron: <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>,
+  back: <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><polyline points="15 18 9 12 15 6" /></svg>
+};
+
+function StatusBar() {
+  return (
+    <div className="status-bar">
+      <div className="dynamic-island" />
+      <span className="status-time">9:41</span>
+      <div className="status-icons">
+        <svg viewBox="0 0 24 24" fill="white" opacity="0.9"><path d="M1 6l5.5 5.5L12 6l5.5 5.5L23 6" stroke="white" strokeWidth="2" fill="none" strokeLinecap="round" /></svg>
+        <svg viewBox="0 0 24 24" fill="white" opacity="0.9" width="16" height="16"><rect x="2" y="7" width="16" height="11" rx="2" fill="white" /><path d="M20 11v3" stroke="white" strokeWidth="2" strokeLinecap="round" /></svg>
+      </div>
+    </div>
+  );
+}
+
+function CoverageChips({ types }) {
+  const map = { gn: ['GN', 'gn'], ana: ['Anaerobes', 'ana'], gp: ['GP/MRSA', 'gp'], fun: ['Fungi', 'fun'] };
+  return (
+    <div className="coverage-chips">
+      {types.map((t) => map[t] && <span key={t} className={`chip ${map[t][1]}`}>{map[t][0]}</span>)}
+    </div>
+  );
+}
+
+function HubScreen({ setSection }) {
+  return (
+    <div className="scroll-body">
+      <div className="hub-hero">
+        <div className="hub-wordmark">ARCH Med · PFA Project</div>
+        <div className="hub-title">Infection<br />Control</div>
+        <div className="hub-sub">Select a treatment modality</div>
+        <div style={{ marginTop: 10, fontSize: 11, color: 'oklch(48% 0.01 50)', fontFamily: 'monospace', letterSpacing: '0.03em' }}>
+          <span style={{ color: 'oklch(62% 0.01 50)', fontWeight: 600 }}>REAL</span> — Reversible Electroporation + Antibiotic Lavage
+        </div>
+      </div>
+      <div className="hub-cards">
+        <button className="hub-card abx" onClick={() => setSection('abx')}>
+          <div className="hub-card-tag">Antibiotic Option</div>
+          <div className="hub-card-title">REAL Therapies<br />Reversible Antibiotic Guide</div>
+          <div className="hub-card-desc">Evidence-based antibiotic selection for abdominal abscess. SIS 2017/2024 · STOP-IT trial.</div>
+          <div className="hub-card-cta">
+            <span>Open Antibiotic Guide</span>
+            {icons.chevron}
+          </div>
+        </button>
+        <button className="hub-card ep" onClick={() => setSection('ep')}>
+          <div className="hub-card-tag">Electroporation Option</div>
+          <div className="hub-card-title">Electroporation Guide</div>
+          <div className="hub-card-desc">Pulsed electric field parameters, Ec calculator, and MDR pathogen evidence base.</div>
+          <div className="hub-card-cta">
+            <span>Open PEF Guide</span>
+            {icons.chevron}
+          </div>
+        </button>
+      </div>
+      <div style={{ padding: '8px 16px 16px', fontSize: 11, color: 'var(--ink-light)', textAlign: 'center' }}>
+        ARCH Med PFA Project · Research use only · Not for clinical application
+      </div>
+    </div>
+  );
+}
+
+function CovDot({ v }) {
+  const map = { 4: ['●', '#1a6b5a'], 3: ['◐', '#2d8a6e'], 2: ['○', '#8fad9f'], 1: ['–', '#c8d5cc'] };
+  const [sym, col] = map[v] || map[1];
+  return <span style={{ color: col, fontSize: 14, fontWeight: 700 }}>{sym}</span>;
+}
+
+function AbxHomeScreen({ navigate }) {
+  const [q, setQ] = useState('');
+  return (
+    <div className="scroll-body">
+      <div className="hub-hero" style={{ padding: '20px 20px 24px' }}>
+        <div className="hub-wordmark">REAL Therapies · ARCH Med</div>
+        <div className="hub-title" style={{ fontSize: 22 }}>Abdominal Abscess<br />Management</div>
+        <div className="hub-sub">SIS 2017/2024 · STOP-IT Evidence</div>
+        <form onSubmit={(e) => { e.preventDefault(); if (q.trim()) navigate('search', { q }); }} style={{ marginTop: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'oklch(30% 0.01 50)', borderRadius: 12, padding: '10px 14px' }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="oklch(60% 0.01 50)" strokeWidth="2" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L20 20" /></svg>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search drugs, organisms, sources…"
+              style={{ background: 'none', border: 'none', outline: 'none', color: 'var(--cream)', fontSize: 14, flex: 1, fontFamily: 'var(--sans)' }} />
+          </div>
+        </form>
+      </div>
+
+      <div style={{ padding: '14px 16px 8px', fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-light)' }}>Quick Access</div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, padding: '0 16px 4px' }}>
+        {[
+          { icon: '💊', bg: 'var(--crimson-light)', title: 'Antibiotic Selector', sub: '3-step guided regimen', screen: 'selector' },
+          { icon: '🦠', bg: 'var(--teal-light)', title: 'Pathogen Coverage', sub: '12-drug activity matrix', screen: 'coverage' },
+          { icon: '📍', bg: 'var(--gold-light)', title: 'Common Sources', sub: 'Click source for organisms & Rx', screen: 'sources' },
+          { icon: '⏱', bg: 'oklch(91% 0.04 240)', title: 'Duration Guide', sub: 'STOP-IT & SIS guidelines', screen: 'duration' }
+        ].map((c) =>
+          <div key={c.title} onClick={() => navigate(c.screen)}
+            style={{ background: 'white', border: '1px solid var(--cream-border)', borderRadius: 14, padding: '14px 12px', cursor: 'pointer' }}>
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: c.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, marginBottom: 8 }}>{c.icon}</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink)', lineHeight: 1.2, marginBottom: 3 }}>{c.title}</div>
+            <div style={{ fontSize: 11, color: 'var(--ink-light)' }}>{c.sub}</div>
+          </div>
+        )}
+      </div>
+
+      <div style={{ padding: '16px 16px 8px', fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-light)' }}>Sources</div>
+      {Object.entries(SOURCE_DETAILS).map(([name, d]) =>
+        <div key={name} className="list-row" onClick={() => navigate('source-detail', { sourceName: name })}>
+          <div className="list-icon" style={{ background: 'var(--crimson-light)', fontSize: 18 }}>
+            {{ 'Appendicitis': '🫥', 'Cholecystitis': '🟡', 'Diverticulitis': '🫒', 'Postoperative': '🏥', 'Pyogenic Liver Abscess': '🩸', 'Trauma': '⚡' }[name] || '🔬'}
+          </div>
+          <div className="list-content">
+            <div className="list-title">{name}</div>
+            <div className="list-sub">{d.subtitle}</div>
+          </div>
+          <span className="list-chevron">›</span>
+        </div>
+      )}
+      <div style={{ height: 16 }} />
+    </div>
+  );
+}
+
+function AbxSelectorScreen({ navigate, initialAnswers }) {
+  const [stepIdx, setStepIdx] = useState(initialAnswers ? 3 : 0);
+  const [answers, setAnswers] = useState(initialAnswers || {});
+
+  function pick(value) {
+    const step = STEPS[stepIdx];
+    const next = { ...answers, [step.id]: value };
+    setAnswers(next);
+    setStepIdx(stepIdx + 1);
+  }
+  function goBack() {
+    if (stepIdx > 0) {
+      const prev = STEPS[stepIdx - 1];
+      const a = { ...answers }; delete a[prev.id];
+      setAnswers(a); setStepIdx(stepIdx - 1);
+    } else navigate('abx-home');
+  }
+
+  const done = stepIdx >= STEPS.length;
+  const data = done ? REGIMENS[answers.acquisition]?.[answers.risk]?.[answers.allergy] : null;
+
+  return (
+    <div className="scroll-body">
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px 4px' }}>
+        <button onClick={goBack} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 22, color: 'var(--ink-mid)', lineHeight: 1, padding: 0 }}>‹</button>
+        <div style={{ fontFamily: 'var(--serif)', fontSize: 16, fontWeight: 700, color: 'var(--ink)' }}>
+          {done ? 'Recommendation' : 'Antibiotic Selector'}
+        </div>
+      </div>
+
+      {!done && <>
+        <div style={{ display: 'flex', gap: 6, padding: '8px 16px 16px' }}>
+          {STEPS.map((s, i) =>
+            <div key={s.id} style={{ height: 4, flex: 1, borderRadius: 2, background: i < stepIdx ? 'var(--crimson)' : i === stepIdx ? 'var(--crimson-mid)' : 'var(--cream-border)' }} />
+          )}
+        </div>
+        <div style={{ padding: '0 16px 12px' }}>
+          <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--crimson)', marginBottom: 6 }}>{STEPS[stepIdx].tag}</div>
+          <div style={{ fontFamily: 'var(--serif)', fontSize: 19, fontWeight: 700, color: 'var(--ink)', lineHeight: 1.25 }}>{STEPS[stepIdx].question}</div>
+        </div>
+        <div style={{ padding: '0 16px' }}>
+          {STEPS[stepIdx].options.map((opt) =>
+            <div key={opt.value} onClick={() => pick(opt.value)}
+              style={{ background: 'white', border: '1px solid var(--cream-border)', borderRadius: 14, padding: '14px 16px', marginBottom: 10, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ width: 20, height: 20, borderRadius: '50%', border: '2px solid var(--cream-border)', flexShrink: 0 }} />
+              <div>
+                <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--ink)' }}>{opt.label}</div>
+                <div style={{ fontSize: 12, color: 'var(--ink-light)', marginTop: 2 }}>{opt.sub}</div>
+              </div>
+            </div>
+          )}
+        </div>
+      </>}
+
+      {done && data && <>
+        <div style={{ background: 'var(--crimson)', padding: '14px 16px', margin: '8px 16px', borderRadius: 14 }}>
+          <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', marginBottom: 4 }}>Recommended Regimen</div>
+          <div style={{ fontFamily: 'var(--serif)', fontSize: 17, fontWeight: 700, color: '#fff', lineHeight: 1.2, marginBottom: 3 }}>{data.title}</div>
+          <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)' }}>{data.context}</div>
+        </div>
+        <div style={{ margin: '0 16px 8px', background: 'white', border: '1px solid var(--cream-border)', borderRadius: 14, overflow: 'hidden' }}>
+          <div style={{ padding: '10px 14px 4px', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--crimson)' }}>Preferred</div>
+          {data.preferred.map((r, i) =>
+            <div key={i} style={{ padding: '8px 14px', borderTop: i > 0 ? '1px solid var(--cream-border)' : 'none' }}>
+              <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>{r.drug} <span style={{ fontStyle: 'italic', fontWeight: 400, color: 'var(--ink-light)', fontSize: 12 }}>({r.trade})</span></div>
+              {r.note && <div style={{ fontSize: 11, color: 'var(--crimson)', marginTop: 2 }}>{r.note}</div>}
+            </div>
+          )}
+          {data.alternatives && data.alternatives.length > 0 && <>
+            <div style={{ padding: '10px 14px 4px', borderTop: '1px solid var(--cream-border)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-light)' }}>Alternatives</div>
+            {data.alternatives.map((r, i) =>
+              <div key={i} style={{ padding: '8px 14px', borderTop: '1px solid var(--cream-border)' }}>
+                <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--ink)' }}>{r.drug} <span style={{ fontStyle: 'italic', fontWeight: 400, color: 'var(--ink-light)', fontSize: 12 }}>({r.trade})</span></div>
+                {r.note && <div style={{ fontSize: 11, color: 'var(--ink-light)', marginTop: 2 }}>{r.note}</div>}
+              </div>
+            )}
+          </>}
+        </div>
+        <div style={{ margin: '0 16px 8px' }}>
+          <CoverageChips types={data.coverageTypes} />
+        </div>
+        <div className="dur-box" style={{ margin: '0 16px 8px' }}>
+          <div className="dur-num">{data.duration}</div>
+          <div className="dur-text"><strong>days antibiotic therapy</strong>{data.durationNote}</div>
+        </div>
+        <div style={{ padding: '8px 16px 16px' }}>
+          <button onClick={() => { setStepIdx(0); setAnswers({}); }}
+            style={{ width: '100%', background: 'var(--ink)', color: 'var(--cream)', border: 'none', borderRadius: 12, padding: '13px', fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--sans)' }}>
+            Start New Query
+          </button>
+        </div>
+      </>}
+    </div>
+  );
+}
+
+function AbxCoverageScreen({ navigate }) {
+  const [filter, setFilter] = useState('all');
+  const filters = [{ id: 'all', label: 'All' }, { id: 'Gram-Negative', label: 'Gram-neg' }, { id: 'Gram-Positive', label: 'Gram-pos' }, { id: 'Anaerobes', label: 'Anaerobes' }, { id: 'Fungi', label: 'Fungi' }];
+  const visible = COVERAGE_GROUPS.filter((g) => filter === 'all' || g.group === filter);
+  return (
+    <div className="scroll-body">
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px 8px' }}>
+        <button onClick={() => navigate('abx-home')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 22, color: 'var(--ink-mid)', lineHeight: 1, padding: 0 }}>‹</button>
+        <div style={{ fontFamily: 'var(--serif)', fontSize: 16, fontWeight: 700, color: 'var(--ink)' }}>Pathogen Coverage</div>
+      </div>
+      <div style={{ display: 'flex', gap: 6, overflowX: 'auto', padding: '0 16px 12px' }}>
+        {filters.map((f) =>
+          <button key={f.id} onClick={() => setFilter(f.id)} className={`pill ${filter === f.id ? 'active-abx' : ''}`}>{f.label}</button>
+        )}
+      </div>
+      <div style={{ overflowX: 'auto', padding: '0 16px 16px' }}>
+        <table style={{ borderCollapse: 'collapse', fontSize: 11, minWidth: 420 }}>
+          <thead>
+            <tr>
+              <th style={{ textAlign: 'left', padding: '6px 8px 6px 0', color: 'var(--ink-light)', fontWeight: 700, fontSize: 10, borderBottom: '1px solid var(--cream-border)', minWidth: 100 }}>Organism</th>
+              {COV_DRUGS.map((d) => <th key={d} style={{ padding: '6px 8px', color: 'var(--ink-light)', fontWeight: 700, fontSize: 10, borderBottom: '1px solid var(--cream-border)', textAlign: 'center', minWidth: 34 }}>{d}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((g) =>
+              <React.Fragment key={g.group}>
+                <tr><td colSpan={COV_DRUGS.length + 1} style={{ padding: '8px 0 4px', fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--crimson)' }}>{g.group}</td></tr>
+                {g.pathogens.map((p) =>
+                  <tr key={p.name}>
+                    <td style={{ padding: '5px 8px 5px 0', color: 'var(--ink)', fontWeight: 500, borderBottom: '1px solid var(--cream-border)' }}>
+                      {p.name}
+                      {p.note && <div style={{ fontSize: 9, color: 'var(--crimson)', fontWeight: 600 }}>{p.note}</div>}
+                    </td>
+                    {COV_DRUGS.map((d) => <td key={d} style={{ textAlign: 'center', borderBottom: '1px solid var(--cream-border)', padding: '5px 4px' }}><CovDot v={p[d]} /></td>)}
+                  </tr>
+                )}
+              </React.Fragment>
+            )}
+          </tbody>
+        </table>
+        <div style={{ display: 'flex', gap: 12, marginTop: 12, flexWrap: 'wrap' }}>
+          {[['●', 'Active', '#1a6b5a'], ['◐', 'Variable', '#2d8a6e'], ['○', 'Weak', '#8fad9f'], ['–', 'None', '#c8d5cc']].map(([sym, lbl, col]) =>
+            <div key={lbl} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--ink-light)' }}>
+              <span style={{ color: col, fontWeight: 700 }}>{sym}</span>{lbl}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AbxSourcesScreen({ navigate }) {
+  return (
+    <div className="scroll-body">
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px 4px' }}>
+        <button onClick={() => navigate('abx-home')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 22, color: 'var(--ink-mid)', lineHeight: 1, padding: 0 }}>‹</button>
+        <div style={{ fontFamily: 'var(--serif)', fontSize: 16, fontWeight: 700, color: 'var(--ink)' }}>Common Sources</div>
+      </div>
+      <div style={{ padding: '4px 16px 8px', fontSize: 13, color: 'var(--ink-light)', fontStyle: 'italic', fontFamily: 'var(--serif)' }}>Tap a source for organisms and treatment.</div>
+      {Object.entries(SOURCE_DETAILS).map(([name, d]) =>
+        <div key={name} className="list-row" onClick={() => navigate('source-detail', { sourceName: name, from: 'sources' })}>
+          <div className="list-icon" style={{ background: 'var(--crimson-light)', fontSize: 18 }}>
+            {{ 'Appendicitis': '🫥', 'Cholecystitis': '🟡', 'Diverticulitis': '🫒', 'Postoperative': '🏥', 'Pyogenic Liver Abscess': '🩸', 'Trauma': '⚡' }[name] || '🔬'}
+          </div>
+          <div className="list-content">
+            <div className="list-title">{name}</div>
+            <div className="list-sub">{d.subtitle}</div>
+          </div>
+          <span className="list-chevron">›</span>
+        </div>
+      )}
+      <div style={{ height: 16 }} />
+    </div>
+  );
+}
+
+function AbxSourceDetailScreen({ navigate, sourceName, from }) {
+  const d = SOURCE_DETAILS[sourceName];
+  if (!d) return null;
+  return (
+    <div className="scroll-body">
+      <div style={{ background: 'var(--ink)', padding: '14px 16px 18px' }}>
+        <button onClick={() => navigate(from || 'sources')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 22, color: 'oklch(60% 0.01 50)', lineHeight: 1, padding: '0 0 8px 0', display: 'block' }}>‹</button>
+        <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'oklch(55% 0.01 50)', marginBottom: 4 }}>Common Source</div>
+        <div style={{ fontFamily: 'var(--serif)', fontSize: 20, fontWeight: 700, color: 'var(--cream)', lineHeight: 1.2 }}>{sourceName}</div>
+        <div style={{ fontSize: 12, color: 'oklch(60% 0.01 50)', marginTop: 4 }}>{d.subtitle}</div>
+      </div>
+      <div style={{ padding: '12px 16px 4px', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-light)' }}>Typical Organisms</div>
+      <div style={{ margin: '0 16px 8px', background: 'white', border: '1px solid var(--cream-border)', borderRadius: 12, overflow: 'hidden' }}>
+        {d.organisms.map((o, i) =>
+          <div key={i} style={{ display: 'flex', gap: 10, padding: '10px 14px', borderTop: i > 0 ? '1px solid var(--cream-border)' : 'none', alignItems: 'flex-start' }}>
+            <div style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--crimson)', marginTop: 5, flexShrink: 0 }} />
+            <div>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{o.name}</div>
+              {o.note && <div style={{ fontSize: 11, color: 'var(--ink-light)', marginTop: 1 }}>{o.note}</div>}
+            </div>
+          </div>
+        )}
+      </div>
+      <div style={{ padding: '8px 16px 4px', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-light)' }}>Preferred Treatment</div>
+      <div style={{ margin: '0 16px 8px', background: 'white', border: '1px solid var(--cream-border)', borderRadius: 12, overflow: 'hidden' }}>
+        {d.preferred.map((r, i) =>
+          <div key={i} style={{ padding: '10px 14px', borderTop: i > 0 ? '1px solid var(--cream-border)' : 'none' }}>
+            <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>{r.drug} <span style={{ fontStyle: 'italic', fontWeight: 400, color: 'var(--ink-light)', fontSize: 12 }}>({r.trade})</span></div>
+            {r.note && <div style={{ fontSize: 11, color: 'var(--crimson)', marginTop: 2 }}>{r.note}</div>}
+          </div>
+        )}
+      </div>
+      {d.alternatives && d.alternatives.length > 0 && <>
+        <div style={{ padding: '8px 16px 4px', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-light)' }}>Alternatives</div>
+        <div style={{ margin: '0 16px 8px', background: 'white', border: '1px solid var(--cream-border)', borderRadius: 12, overflow: 'hidden' }}>
+          {d.alternatives.map((r, i) =>
+            <div key={i} style={{ padding: '10px 14px', borderTop: i > 0 ? '1px solid var(--cream-border)' : 'none' }}>
+              <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--ink-mid)' }}>{r.drug} <span style={{ fontStyle: 'italic', fontWeight: 400, color: 'var(--ink-light)', fontSize: 12 }}>({r.trade})</span></div>
+              {r.note && <div style={{ fontSize: 11, color: 'var(--ink-light)', marginTop: 2 }}>{r.note}</div>}
+            </div>
+          )}
+        </div>
+      </>}
+      <div style={{ margin: '0 16px 16px', background: 'var(--gold-light)', border: '1px solid oklch(82% 0.06 75)', borderRadius: 12, padding: '12px 14px' }}>
+        <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: 5 }}>Duration</div>
+        <div style={{ fontSize: 13, color: 'var(--ink-mid)', lineHeight: 1.5 }}>{d.duration}</div>
+      </div>
+    </div>
+  );
+}
+
+function AbxDurationScreen({ navigate }) {
+  return (
+    <div className="scroll-body">
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px 8px' }}>
+        <button onClick={() => navigate('abx-home')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 22, color: 'var(--ink-mid)', lineHeight: 1, padding: 0 }}>‹</button>
+        <div style={{ fontFamily: 'var(--serif)', fontSize: 16, fontWeight: 700, color: 'var(--ink)' }}>Duration of Therapy</div>
+      </div>
+      <div className="stopit-card">
+        <div className="stopit-title">STOP-IT Trial — NEJM 2015</div>
+        <div className="stopit-stats">
+          <div className="stopit-stat"><div className="stopit-stat-num">4</div><div className="stopit-stat-lbl">days fixed-duration arm</div></div>
+          <div className="stopit-stat"><div className="stopit-stat-num">~8</div><div className="stopit-stat-lbl">days physiology-guided</div></div>
+          <div className="stopit-stat"><div className="stopit-stat-num">≈</div><div className="stopit-stat-lbl">21.8% vs 22.3% — no difference</div></div>
+        </div>
+        <div className="stopit-quote">"A fixed duration of 4 days resulted in outcomes similar to a traditional longer course."<div style={{ marginTop: 6, fontSize: 11, color: 'oklch(55% 0.01 50)' }}>— Sawyer RG et al., NEJM 2015</div></div>
+      </div>
+      <div style={{ padding: '12px 16px 4px', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-light)' }}>Duration by Scenario</div>
+      {[
+        { scenario: 'Adequate source control achieved', dur: '≤4 days', note: 'SIS 2017' },
+        { scenario: 'Source control not possible', dur: '5–7 days', note: 'SIS 2017; reassess for intervention' },
+        { scenario: 'Critically ill (ICU)', dur: '≤8 days', note: 'SIS 2024 update' },
+        { scenario: 'Uncomplicated (non-perforated)', dur: '≤24 hrs', note: 'Postoperatively; SIS 2017' },
+        { scenario: 'Pyogenic liver abscess', dur: '4–6 wks', note: 'IV then oral step-down' }
+      ].map((r, i) =>
+        <div key={i} className="dur-table-row">
+          <div className="dur-table-scenario">{r.scenario}</div>
+          <div className="dur-table-right">
+            <div className="dur-table-days">{r.dur}</div>
+            <div className="dur-table-guide">{r.note}</div>
+          </div>
+        </div>
+      )}
+      <div style={{ height: 16 }} />
+    </div>
+  );
+}
+
+function AbxSearchScreen({ navigate, initialQ }) {
+  const [q, setQ] = useState(initialQ || '');
+  const inputRef = useRef(null);
+  useEffect(() => { if (inputRef.current) inputRef.current.focus(); }, []);
+
+  const SEARCH_INDEX = [
+    ...Object.entries(REGIMENS).flatMap(([acq, risks]) =>
+      Object.entries(risks).flatMap(([risk, allergies]) =>
+        Object.entries(allergies).map(([allergy, data]) => ({
+          tag: 'Regimen', title: data.title,
+          searchText: (data.title + ' ' + data.preferred.map(r => r.drug + ' ' + r.trade).join(' ')).toLowerCase(),
+          sub: data.preferred.slice(0, 2).map((r) => r.drug).join(', '),
+          screen: 'selector', acq, risk, allergy
+        }))
+      )
+    ),
+    ...Object.entries(SOURCE_DETAILS).map(([name, d]) => ({
+      tag: 'Source', title: name,
+      searchText: (name + ' ' + d.subtitle + ' ' + d.organisms.map(o => o.name).join(' ') + ' ' + d.preferred.map(r => r.drug + ' ' + r.trade).join(' ')).toLowerCase(),
+      sub: d.subtitle, screen: 'source-detail', sourceName: name
+    })),
+    ...COVERAGE_GROUPS.flatMap((g) => g.pathogens.map((p) => ({
+      tag: 'Pathogen', title: p.name,
+      searchText: (p.name + ' ' + g.group).toLowerCase(),
+      sub: g.group, screen: 'coverage'
+    }))),
+    { tag: 'Duration', title: 'STOP-IT Trial', searchText: 'stop-it trial 4 days duration', sub: '4 days vs ~8 days — equivalent outcomes', screen: 'duration' }
+  ];
+
+  const results = q.trim().length < 1 ? [] :
+    SEARCH_INDEX.filter((item) => item.searchText.includes(q.trim().toLowerCase())).slice(0, 20);
+
+  function handleResult(item) {
+    if (item.screen === 'source-detail') navigate('source-detail', { sourceName: item.sourceName });
+    else if (item.screen === 'selector' && item.acq) navigate('selector', { acq: item.acq, risk: item.risk, allergy: item.allergy });
+    else navigate(item.screen);
+  }
+
+  const tagColor = { Regimen: 'var(--crimson)', Pathogen: 'var(--teal)', Source: 'var(--gold)', Duration: 'var(--ep-blue)' };
+
+  return (
+    <div className="scroll-body">
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', background: 'var(--cream-dark)', borderBottom: '1px solid var(--cream-border)' }}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-light)" strokeWidth="2" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L20 20" /></svg>
+        <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search drugs, organisms, sources…"
+          style={{ flex: 1, background: 'none', border: 'none', outline: 'none', fontSize: 15, color: 'var(--ink)', fontFamily: 'var(--sans)' }} />
+        {q && <span onClick={() => setQ('')} style={{ fontSize: 18, color: 'var(--ink-light)', cursor: 'pointer' }}>×</span>}
+        <button onClick={() => navigate('abx-home')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600, color: 'var(--crimson)', fontFamily: 'var(--sans)' }}>Cancel</button>
+      </div>
+      {q.trim().length === 0 && <div style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--ink-light)', fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: 15 }}>Search across all antibiotics,<br />organisms, sources, and guidelines.</div>}
+      {q.trim().length > 0 && results.length === 0 && <div style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--ink-light)', fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: 15 }}>No results for "{q}"</div>}
+      {results.length > 0 &&
+        <div style={{ margin: '12px 16px', background: 'white', borderRadius: 12, border: '1px solid var(--cream-border)', overflow: 'hidden' }}>
+          {results.map((item, i) =>
+            <div key={i} onClick={() => handleResult(item)} style={{ display: 'flex', gap: 10, padding: '11px 14px', borderTop: i > 0 ? '1px solid var(--cream-border)' : 'none', cursor: 'pointer', alignItems: 'flex-start' }}>
+              <span style={{ fontSize: 9, fontWeight: 700, padding: '2px 7px', borderRadius: 10, background: tagColor[item.tag] + '20', color: tagColor[item.tag], letterSpacing: '0.06em', flexShrink: 0, marginTop: 2 }}>{item.tag}</span>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{item.title}</div>
+                <div style={{ fontSize: 11, color: 'var(--ink-light)' }}>{item.sub}</div>
+              </div>
+            </div>
+          )}
+        </div>
+      }
+      <div style={{ height: 16 }} />
+    </div>
+  );
+}
+
+function ParamsScreen() {
+  return (
+    <div className="scroll-body">
+      <div className="section-hd">RE vs IRE Parameters</div>
+      <div className="section-sub">Pulse parameters governing reversible (RE) and irreversible (IRE) electroporation. Ranking from Rubin et al. 2019 Taguchi L9 analysis.</div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, padding: '0 16px 8px' }}>
+        <div style={{ background: 'var(--teal-light)', borderRadius: 10, padding: '10px 12px' }}>
+          <div style={{ fontSize: 9, fontWeight: 700, color: 'var(--teal)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4 }}>Reversible EP</div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>Cell Survives</div>
+          <div style={{ fontSize: 11, color: 'var(--ink-light)', marginTop: 2 }}>Pores reseal · Drug co-delivery</div>
+        </div>
+        <div style={{ background: 'oklch(95% 0.04 75)', borderRadius: 10, padding: '10px 12px' }}>
+          <div style={{ fontSize: 9, fontWeight: 700, color: 'var(--gold)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4 }}>Irreversible EP</div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>Cell Dies</div>
+          <div style={{ fontSize: 11, color: 'var(--ink-light)', marginTop: 2 }}>Permanent disruption</div>
+        </div>
+      </div>
+
+      {PARAMS.map((p, i) =>
+        <div key={i} className="param-row">
+          {p.rank && <div className="rank-pill">Rank #{p.rank} — Rubin 2019</div>}
+          <div className="param-name">{p.param}</div>
+          <div className="param-vals">
+            <div className="param-val re">
+              <div className="param-val-label">RE</div>
+              <div className="param-val-num">{p.re}</div>
+            </div>
+            <div className="param-val ire">
+              <div className="param-val-label">IRE</div>
+              <div className="param-val-num">{p.ire}</div>
+            </div>
+          </div>
+          {p.note && <div className="param-note">{p.note}</div>}
+        </div>
+      )}
+
+      <div className="section-hd" style={{ paddingTop: 8 }}>MRSA Antibiotic Sensitization</div>
+      <div className="section-sub">Novickij et al. 2018 — Resistance mechanism determines PEF benefit.</div>
+      {[
+        { ab: 'Doxycycline', res: 'Efflux pump', ef: '1,000-fold MIC reduction', good: true },
+        { ab: 'Gentamicin', res: 'Efflux + acetyltransferases', ef: 'Complete inactivation', good: true },
+        { ab: 'Ciprofloxacin', res: 'DNA gyrase + efflux', ef: '>30% improvement', good: true },
+        { ab: 'Sulfamethoxazole', res: 'Dihydropteroate synthase', ef: 'Partial benefit (high field only)', good: false },
+        { ab: 'Vancomycin (VRSA)', res: 'D-Ala-D-Ala (VanA/B)', ef: 'NO additive effect', good: false }
+      ].map((row, i) =>
+        <div key={i} style={{ padding: '11px 16px', borderBottom: '1px solid var(--cream-border)', display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+          <div style={{ width: 6, height: 6, borderRadius: '50%', background: row.good ? 'var(--teal)' : 'var(--crimson)', marginTop: 6, flexShrink: 0 }}></div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{row.ab}</div>
+            <div style={{ fontSize: 11, color: 'var(--ink-light)' }}>{row.res}</div>
+          </div>
+          <div style={{ fontSize: 12, fontWeight: 600, color: row.good ? 'var(--teal)' : 'var(--crimson)', textAlign: 'right', maxWidth: 130 }}>{row.ef}</div>
+        </div>
+      )}
+      <div style={{ height: 8 }} />
+
+      <div style={{ padding: '12px 16px 4px', fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-light)' }}>Waveform Reference — Rouientan et al. 2026 (JVIR)</div>
+      <div style={{ padding: '0 16px 8px', fontSize: 12, color: 'var(--ink-light)', lineHeight: 1.5 }}>
+        The Aliya system is a high-frequency biphasic IRE device — an IRE-based PEF implementation. PEF is the umbrella; IRE is a mechanistic subset.
+      </div>
+
+      <div style={{ padding: '0 16px 4px', fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--teal)' }}>Fig a — IRE Waveforms</div>
+      <div style={{ margin: '0 16px 4px', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--cream-border)', background: '#fff', height: 160, position: 'relative' }}>
+        <img src="uploads/pdf_page_2.png" alt="Monophasic and biphasic high-frequency IRE waveforms"
+          style={{ position: 'absolute', top: '-5.6%', left: 0, width: '100%' }} />
+      </div>
+      <div style={{ padding: '4px 16px 12px', fontSize: 10, color: 'var(--ink-light)', lineHeight: 1.4 }}>
+        (1) Magnitude (2) Pulse width (3) Interphase delay (4) Interpulse delay (5) Burst repetition interval. Via Rouientan et al. JVIR 2026.
+      </div>
+
+      <div style={{ padding: '0 16px 4px', fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--gold)' }}>Fig b — RE/IRE/Thermal Continuum</div>
+      <div style={{ margin: '0 16px 4px', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--cream-border)', background: '#fff' }}>
+        <img src="uploads/pasted-1777826200196-0.png" alt="RE to IRE to thermal injury continuum"
+          style={{ width: '100%', display: 'block' }} />
+      </div>
+      <div style={{ padding: '4px 16px 16px', fontSize: 10, color: 'var(--ink-light)', lineHeight: 1.4 }}>
+        Increasing pulse duration + field strength shifts tissue response: RE → IRE → thermal injury. Li et al., reprinted with permission Elsevier. Via Rouientan et al. JVIR 2026.
+      </div>
+
+      <div style={{ height: 16 }} />
+    </div>
+  );
+}
+
+function EvidenceScreen() {
+  const [filter, setFilter] = useState('all');
+  const [expanded, setExpanded] = useState(null);
+
+  const filtered = EVIDENCE.filter((e) => {
+    if (filter === 'all') return true;
+    if (filter === 'new') return e.isNew;
+    return e.type === filter;
+  });
+
+  return (
+    <div className="scroll-body">
+      <div className="section-hd">Evidence Base</div>
+      <div className="section-sub">Key studies in PEF infection control. Expand any card for limitations.</div>
+
+      <div className="pill-row">
+        {[['all', 'All'], ['new', '★ New'], ['re', 'RE'], ['ire', 'IRE'], ['safety', 'Safety']].map(([id, label]) =>
+          <button key={id} className={`pill ${filter === id ? id === 'ire' ? 'active-ep' : 'active-abx' : ''}`} onClick={() => setFilter(id)}>{label}</button>
+        )}
+      </div>
+
+      {filtered.map((e, i) =>
+        <div key={i} className={`ev-card ${e.isNew ? 'new-study' : ''} ${expanded === i ? 'expanded' : ''}`}>
+          <div className="ev-head" onClick={() => setExpanded(expanded === i ? null : i)} style={{ cursor: 'pointer' }}>
+            <div>
+              <div className="ev-study">
+                {e.study}
+                {e.isNew && <span className="new-star">★</span>}
+              </div>
+              <div className="ev-journal">{e.journal}{e.award ? ` · 🏆 ${e.award}` : ''}</div>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+              <span className={`ev-type-badge ${e.type}`}>{e.type.toUpperCase()}</span>
+              <span style={{ fontSize: 16, color: 'var(--ink-light)' }}>{expanded === i ? '▲' : '▼'}</span>
+            </div>
+          </div>
+          <div className="ev-body">
+            <div className="ev-pathogen">{e.pathogen}</div>
+            <div className="ev-result">{e.result}</div>
+            <div className="ev-expand">
+              <div className="ev-limit">⚠ {e.limit}</div>
+            </div>
+          </div>
+        </div>
+      )}
+      <div style={{ height: 16 }} />
+    </div>
+  );
+}
+
+function CalcScreen() {
+  const [tp, setTp] = useState(60);
+  const [N, setN] = useState(150);
+  const [I, setI] = useState(400);
+
+  const Ec = Math.max(0, 962.15 - 9.55 * tp - 1.89 * N + 0.77 * (I / 1000));
+  const zone = Ec < 200 ? 'Below threshold' : Ec < 600 ? 'RE range' : Ec < 1000 ? 'IRE threshold' : 'IRE range';
+  const zoneColor = Ec < 200 ? 'var(--ink-light)' : Ec < 600 ? 'var(--teal)' : 'var(--gold)';
+  const zoneBg = Ec < 200 ? 'var(--cream-mid)' : Ec < 600 ? 'var(--teal-light)' : 'var(--gold-light)';
+
+  return (
+    <div className="scroll-body">
+      <div className="section-hd">E<sub>c</sub> Calculator</div>
+      <div className="section-sub">Rubin et al. 2019 regression model. Adjust parameters to calculate critical electric field for bacterial inactivation. R² = 0.868.</div>
+
+      <div className="calc-block">
+        <div className="calc-input-group">
+          <div className="calc-lbl">
+            <span>Pulse Duration (t<sub>p</sub>)</span>
+            <span className="calc-lbl-val">{tp} µs</span>
+          </div>
+          <input type="range" className="calc-slider" min={40} max={100} step={1} value={tp} onChange={(e) => setTp(+e.target.value)} />
+          <div className="calc-hint">Ranked #1 most important parameter (Rubin 2019)</div>
+        </div>
+
+        <div className="calc-input-group">
+          <div className="calc-lbl">
+            <span>Number of Pulses (N)</span>
+            <span className="calc-lbl-val">{N}</span>
+          </div>
+          <input type="range" className="calc-slider" min={40} max={200} step={10} value={N} onChange={(e) => setN(+e.target.value)} />
+          <div className="calc-hint">Ranked #2 most important parameter</div>
+        </div>
+
+        <div className="calc-input-group">
+          <div className="calc-lbl">
+            <span>Pulse Interval (I)</span>
+            <span className="calc-lbl-val">{I} ms</span>
+          </div>
+          <input type="range" className="calc-slider" min={350} max={450} step={10} value={I} onChange={(e) => setI(+e.target.value)} />
+          <div className="calc-hint">Ranked #3 (minimal independent impact)</div>
+        </div>
+      </div>
+
+      <div className="calc-result-card">
+        <div className="calc-result-head" style={{ background: zoneBg }}>
+          <div className="calc-result-num" style={{ color: zoneColor }}>{Ec.toFixed(1)}</div>
+          <div className="calc-result-unit">V/mm</div>
+        </div>
+        <div className="calc-result-zone" style={{ background: zoneBg, color: zoneColor }}>
+          <div className="zone-dot" style={{ background: zoneColor }}></div>
+          {zone}
+        </div>
+        <div className="calc-result-body">
+          <div className="calc-formula-row">
+            E<sub>c</sub> = 962.15 − 9.55 × <span>{tp}</span> − 1.89 × <span>{N}</span> + 0.77 × <span>{(I / 1000).toFixed(3)}</span><br />
+            = <span>{Ec.toFixed(1)}</span> V/mm
+          </div>
+          <div className="hurdle-row">
+            <div>
+              <div className="hurdle-label">With antibiotics (hurdle effect)</div>
+              <div style={{ fontSize: 11, color: 'var(--teal-mid)' }}>~50% reduction — P. aeruginosa</div>
+            </div>
+            <div className="hurdle-val">{(Ec * 0.5).toFixed(1)}<span style={{ fontSize: 12 }}> V/mm</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div className="calc-interp">
+        {Ec < 200 && '⚠ Below practical threshold — field may be insufficient for bacterial inactivation.'}
+        {Ec >= 200 && Ec < 600 && '✓ RE range — suitable for antibiotic potentiation and biofilm sensitization. Host tissue spared at this field strength.'}
+        {Ec >= 600 && Ec < 1000 && '⚡ IRE threshold zone — approaching irreversible territory. Mammalian cell damage likely at this field.'}
+        {Ec >= 1000 && '⚡ IRE range — direct bacterial kill. General anesthesia + neuromuscular blockade required. P. aeruginosa baseline Ec = 308.8 V/mm (155.6 V/mm with antibiotics).'}
+      </div>
+      <div style={{ height: 16 }} />
+    </div>
+  );
+}
+
+const TABS_EP = [
+  { id: 'ep-params', label: 'Parameters', icon: 'zap', screen: ParamsScreen },
+  { id: 'ep-evid', label: 'Evidence', icon: 'list', screen: EvidenceScreen },
+  { id: 'ep-calc', label: 'Calculator', icon: 'calc', screen: CalcScreen }
+];
+
+function App() {
+  const [section, setSection] = useState('hub');
+  const [abxScreen, setAbxScreen] = useState('abx-home');
+  const [abxProps, setAbxProps] = useState({});
+  const [activeEpTab, setActiveEpTab] = useState('ep-params');
+
+  function setSection2(s) {
+    setSection(s);
+    if (s === 'abx') { setAbxScreen('abx-home'); setAbxProps({}); }
+    if (s === 'ep') setActiveEpTab('ep-params');
+  }
+
+  function abxNavigate(screen, props = {}) {
+    setAbxScreen(screen);
+    setAbxProps(props);
+  }
+
+  const epTabTitle = activeEpTab === 'ep-params' ? 'RE/IRE Parameters' : activeEpTab === 'ep-evid' ? 'Evidence Base' : 'Ec Calculator';
+  const EpScreenComp = TABS_EP.find((t) => t.id === activeEpTab)?.screen;
+
+  const abxTitles = { 'abx-home': 'REAL Therapies', selector: 'Antibiotic Selector', coverage: 'Pathogen Coverage', sources: 'Common Sources', 'source-detail': abxProps.sourceName || '', duration: 'Duration of Therapy', search: 'Search' };
+  const abxTitle = abxTitles[abxScreen] || 'REAL Therapies';
+
+  return (
+    <div className="phone">
+      <StatusBar />
+      <div className="screen">
+        {section !== 'hub' &&
+          <div className="nav-header">
+            <button className="nav-back-btn" onClick={() => setSection('hub')} aria-label="Back to hub">
+              {icons.back}
+              Hub
+            </button>
+            <div className="nav-title">
+              {section === 'abx' ? abxTitle : epTabTitle}
+            </div>
+            <span className={`nav-badge ${section === 'abx' ? 'abx' : 'ep'}`}>
+              {section === 'abx' ? 'ARCH MED' : 'PEF'}
+            </span>
+          </div>
+        }
+
+        {section === 'hub' && <HubScreen setSection={setSection2} />}
+
+        {section === 'abx' && abxScreen === 'abx-home' && <AbxHomeScreen navigate={abxNavigate} />}
+        {section === 'abx' && abxScreen === 'selector' && <AbxSelectorScreen navigate={abxNavigate} initialAnswers={abxProps.acq ? abxProps : null} />}
+        {section === 'abx' && abxScreen === 'coverage' && <AbxCoverageScreen navigate={abxNavigate} />}
+        {section === 'abx' && abxScreen === 'sources' && <AbxSourcesScreen navigate={abxNavigate} />}
+        {section === 'abx' && abxScreen === 'source-detail' && <AbxSourceDetailScreen navigate={abxNavigate} sourceName={abxProps.sourceName} from={abxProps.from} />}
+        {section === 'abx' && abxScreen === 'duration' && <AbxDurationScreen navigate={abxNavigate} />}
+        {section === 'abx' && abxScreen === 'search' && <AbxSearchScreen navigate={abxNavigate} initialQ={abxProps.q} />}
+
+        {section === 'ep' && EpScreenComp && <EpScreenComp />}
+        {section === 'ep' &&
+          <div className="tab-bar">
+            {TABS_EP.map((t) =>
+              <button key={t.id} className={`tab-item ${activeEpTab === t.id ? 'active' : ''}`} onClick={() => setActiveEpTab(t.id)}>
+                <div className="tab-icon">{icons[t.icon]}</div>
+                <span className="tab-label">{t.label}</span>
+              </button>
+            )}
+          </div>
+        }
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abdominal Abscess Antibiotic Guide — ARCH Med</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:     oklch(97% 0.012 75);
+    --bg2:    white;
+    --bg3:    oklch(93% 0.016 70);
+    --border: oklch(87% 0.020 65);
+    --border2: oklch(80% 0.022 65);
+    --text:   oklch(22% 0.015 50);
+    --text2:  oklch(42% 0.012 50);
+    --text3:  oklch(62% 0.010 50);
+    --crimson:       oklch(42% 0.12 25);
+    --crimson-light: oklch(93% 0.04 25);
+    --crimson-mid:   oklch(68% 0.09 25);
+    --teal:          oklch(48% 0.10 185);
+    --teal-light:    oklch(92% 0.04 185);
+    --gold:          oklch(55% 0.14 75);
+    --gold-light:    oklch(94% 0.04 75);
+    --serif: 'Lora', Georgia, serif;
+    --sans:  'Source Sans 3', system-ui, sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; font-size: 15px; line-height: 1.6; }
+
+  /* ── NAV ── */
+  #app-nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: oklch(97% 0.012 75 / 0.94);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    height: 56px; padding: 0 24px; gap: 0;
+  }
+  .nav-back-hub {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--sans); font-size: 12px; font-weight: 600;
+    color: var(--crimson); text-decoration: none;
+    padding: 5px 10px; border-radius: 6px;
+    border: 1px solid var(--crimson-mid);
+    margin-right: 16px; white-space: nowrap;
+    background: var(--crimson-light);
+    transition: all 0.15s;
+  }
+  .nav-back-hub:hover { background: oklch(89% 0.06 25); }
+  .nav-back-hub svg { width: 12px; height: 12px; }
+  .nav-brand {
+    font-family: var(--serif); font-size: 15px; font-weight: 600;
+    color: var(--text); margin-right: 32px; white-space: nowrap;
+  }
+  .nav-brand span { color: var(--text3); }
+  .nav-tabs { display: flex; gap: 2px; flex: 1; }
+  .nav-tab {
+    background: none; border: none; cursor: pointer;
+    font-family: var(--sans); font-size: 13px; font-weight: 500;
+    color: var(--text3); padding: 8px 16px; border-radius: 6px;
+    transition: all 0.15s;
+  }
+  .nav-tab:hover { color: var(--text); background: rgba(0,0,0,0.04); }
+  .nav-tab.active { color: var(--crimson); background: var(--crimson-light); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .nav-tag {
+    font-size: 10px; font-weight: 600; color: var(--text3);
+    border: 1px solid var(--border2); padding: 3px 8px; border-radius: 3px;
+  }
+
+  /* ── LAYOUT ── */
+  #root { padding-top: 56px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 64px 48px 48px; max-width: 1100px; margin: 0 auto;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-eyebrow {
+    font-size: 11px; font-weight: 700; color: var(--crimson);
+    letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+  }
+  .hero-eyebrow::before { content: ''; width: 24px; height: 1px; background: var(--crimson); }
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(28px, 4vw, 46px); font-weight: 400; line-height: 1.15;
+    letter-spacing: -0.02em; margin-bottom: 8px;
+  }
+  .hero h1 strong { font-weight: 700; }
+  .hero-sub { font-size: 16px; color: var(--text2); max-width: 640px; font-style: italic; font-family: var(--serif); margin-bottom: 28px; line-height: 1.7; }
+  .hero-meta { display: flex; gap: 24px; flex-wrap: wrap; }
+  .hero-meta-item { font-size: 11px; color: var(--text3); display: flex; align-items: center; gap: 6px; }
+  .hero-meta-item b { color: var(--text2); font-weight: 600; }
+
+  /* ── SECTION ── */
+  .section { padding: 48px; max-width: 1100px; margin: 0 auto; }
+  .section + .section { border-top: 1px solid var(--border); }
+  .section-label { font-size: 11px; font-weight: 700; color: var(--crimson); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 16px; }
+  .section-title { font-family: var(--serif); font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .section-body { color: var(--text2); line-height: 1.75; max-width: 760px; font-size: 14.5px; }
+  .section-body p { margin-bottom: 12px; }
+  .section-body strong { color: var(--text); font-weight: 600; }
+
+  /* ── REGIMEN SELECTOR ── */
+  .selector-wrap { margin-top: 32px; max-width: 700px; }
+  .step-progress { display: flex; gap: 8px; margin-bottom: 28px; }
+  .step-pip { flex: 1; height: 4px; border-radius: 2px; background: var(--border); transition: background 0.2s; }
+  .step-pip.done { background: var(--crimson); }
+  .step-pip.active { background: var(--crimson-mid); }
+
+  .step-panel { display: none; }
+  .step-panel.active { display: block; }
+
+  .step-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--crimson); margin-bottom: 8px; }
+  .step-question { font-family: var(--serif); font-size: 22px; font-weight: 600; color: var(--text); margin-bottom: 20px; line-height: 1.3; }
+
+  .sel-options { display: flex; flex-direction: column; gap: 10px; }
+  .sel-option {
+    background: var(--bg2); border: 1.5px solid var(--border);
+    border-radius: 14px; padding: 18px 20px; cursor: pointer;
+    display: flex; align-items: flex-start; gap: 14px;
+    transition: all 0.12s; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .sel-option:hover { border-color: var(--crimson-mid); background: var(--crimson-light); }
+  .sel-radio {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid var(--border2); flex-shrink: 0; margin-top: 2px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.12s;
+  }
+  .sel-option:hover .sel-radio { border-color: var(--crimson); background: var(--crimson-light); }
+  .sel-title { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .sel-sub { font-size: 12.5px; color: var(--text3); margin-top: 4px; line-height: 1.4; }
+
+  /* ── RESULT ── */
+  .result-panel { display: none; }
+  .result-panel.active { display: block; }
+  .result-header {
+    background: var(--text); border-radius: 16px; padding: 24px 28px;
+    margin-bottom: 20px; position: relative; overflow: hidden;
+  }
+  .result-header::before {
+    content: ''; position: absolute; top: -30px; right: -30px;
+    width: 120px; height: 120px; border-radius: 50%;
+    background: var(--crimson); opacity: 0.18;
+  }
+  .result-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--crimson-mid); margin-bottom: 6px; position: relative; }
+  .result-title { font-family: var(--serif); font-size: 20px; font-weight: 600; color: oklch(95% 0.010 75); line-height: 1.3; position: relative; }
+  .result-ctx { font-size: 13px; color: oklch(60% 0.008 50); margin-top: 6px; font-style: italic; position: relative; }
+
+  .regimen-card { background: var(--bg2); border-radius: 14px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 14px; }
+  .rc-header { padding: 10px 16px 8px; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); border-bottom: 1px solid var(--border); background: var(--bg3); }
+  .rc-item { padding: 14px 16px; border-bottom: 1px solid var(--border); border-left: 3px solid var(--crimson); }
+  .rc-item.alt { border-left-color: var(--teal); }
+  .rc-item:last-child { border-bottom: none; }
+  .rc-drug { font-size: 15px; font-weight: 600; color: var(--text); }
+  .rc-trade { font-size: 13px; color: var(--text3); font-style: italic; margin-left: 4px; font-weight: 400; }
+  .rc-note { font-size: 13px; color: var(--text2); margin-top: 4px; font-style: italic; }
+
+  .duration-box {
+    background: var(--crimson-light); border: 1px solid oklch(84% 0.06 25);
+    border-radius: 14px; padding: 20px 24px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .dur-num { font-family: var(--serif); font-size: 48px; font-weight: 700; color: var(--crimson); line-height: 1; }
+  .dur-text { font-size: 14px; color: var(--crimson); line-height: 1.5; }
+  .dur-text strong { font-weight: 700; display: block; font-size: 15px; }
+
+  .cov-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .chip { padding: 4px 12px; border-radius: 100px; font-size: 12px; font-weight: 600; }
+  .chip-gn { background: oklch(90% 0.05 220); color: oklch(35% 0.10 220); }
+  .chip-gp { background: oklch(91% 0.05 140); color: oklch(35% 0.10 140); }
+  .chip-ana { background: oklch(91% 0.05 55); color: oklch(38% 0.10 55); }
+  .chip-fun { background: oklch(90% 0.05 290); color: oklch(35% 0.10 290); }
+
+  .notice-box { background: var(--gold-light); border: 1px solid oklch(84% 0.08 75); border-radius: 10px; padding: 14px 18px; font-size: 13px; color: oklch(38% 0.10 65); margin-bottom: 20px; }
+
+  .restart-btn {
+    background: none; border: 1px solid var(--border2); border-radius: 8px;
+    padding: 9px 20px; font-size: 13px; font-weight: 600; color: var(--text2);
+    cursor: pointer; font-family: var(--sans); transition: all 0.15s; margin-top: 8px;
+  }
+  .restart-btn:hover { border-color: var(--crimson); color: var(--crimson); background: var(--crimson-light); }
+
+  /* ── COVERAGE TABLE ── */
+  .data-table-wrap { overflow-x: auto; margin-top: 24px; border-radius: 10px; border: 1px solid var(--border); }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text3); padding: 12px 14px; text-align: center;
+    background: var(--bg3); border-bottom: 1px solid var(--border2);
+    white-space: nowrap;
+  }
+  .data-table th.pathogen-col { text-align: left; min-width: 140px; }
+  .data-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: center; vertical-align: middle; }
+  .data-table td.pathogen-col { text-align: left; font-weight: 600; color: var(--text); font-size: 13px; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: rgba(0,0,0,0.02); }
+  .group-header td { background: var(--bg3); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text2); padding: 8px 14px; text-align: left; border-top: 1px solid var(--border2); }
+  .trade-name { font-size: 10px; color: var(--text3); font-style: italic; font-weight: 400; display: block; }
+
+  .d4 { color: var(--crimson); font-size: 16px; }
+  .d3 { color: var(--gold); font-size: 16px; }
+  .d2 { color: var(--text3); font-size: 16px; }
+  .d1 { color: oklch(87% 0.020 65); font-size: 16px; }
+
+  /* ── SOURCE CARDS ── */
+  .source-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+  @media (max-width: 700px) { .source-grid { grid-template-columns: 1fr; } }
+  .source-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; transition: all 0.2s;
+  }
+  .source-card-header {
+    padding: 18px 20px 16px; cursor: pointer;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  }
+  .source-card:hover { border-color: var(--border2); }
+  .source-card.expanded { border-color: var(--crimson-mid); }
+  .source-name { font-family: var(--serif); font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .source-sub { font-size: 12.5px; color: var(--text3); line-height: 1.4; }
+  .source-toggle { font-size: 18px; color: var(--text3); flex-shrink: 0; transition: transform 0.2s; }
+  .source-card.expanded .source-toggle { transform: rotate(45deg); color: var(--crimson); }
+  .source-body { display: none; border-top: 1px solid var(--border); padding: 18px 20px 20px; }
+  .source-card.expanded .source-body { display: block; }
+  .source-org-list { margin-bottom: 14px; }
+  .source-org { display: flex; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .source-org:last-child { border-bottom: none; }
+  .source-org-name { font-weight: 600; color: var(--text); min-width: 160px; }
+  .source-org-note { color: var(--text3); font-style: italic; }
+  .source-drugs { margin-top: 14px; }
+  .source-drug-row { padding: 8px 12px; background: var(--bg3); border-radius: 8px; margin-bottom: 6px; border-left: 3px solid var(--crimson); }
+  .source-drug-row.alt { border-left-color: var(--teal); }
+  .sdrug { font-size: 13.5px; font-weight: 600; color: var(--text); }
+  .sdrug-trade { font-size: 12px; color: var(--text3); font-style: italic; margin-left: 4px; }
+  .sdrug-note { font-size: 12px; color: var(--text2); margin-top: 3px; font-style: italic; }
+  .source-duration { margin-top: 14px; padding: 10px 14px; background: var(--crimson-light); border-radius: 8px; font-size: 13px; color: var(--crimson); border: 1px solid oklch(87% 0.06 25); }
+  .source-duration strong { font-weight: 700; }
+
+  /* ── DURATION TABLE ── */
+  .dur-table-wrap { overflow-x: auto; margin-top: 24px; border-radius: 10px; border: 1px solid var(--border); }
+  .dur-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .dur-table th { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); padding: 12px 18px; text-align: left; background: var(--bg3); border-bottom: 1px solid var(--border2); white-space: nowrap; }
+  .dur-table td { padding: 13px 18px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.55; }
+  .dur-table tr:last-child td { border-bottom: none; }
+  .dur-table tr:hover td { background: rgba(0,0,0,0.02); }
+  .dur-days { font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--crimson); line-height: 1; }
+  .dur-label { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .dur-scenario { font-weight: 600; color: var(--text); }
+  .dur-note { font-size: 12.5px; color: var(--text2); margin-top: 3px; font-style: italic; }
+
+  /* ── DISCLAIMER ── */
+  .disclaimer { text-align: center; padding: 24px 48px; font-size: 11px; color: var(--text3); border-top: 1px solid var(--border); max-width: 1100px; margin: 0 auto; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .hero, .section { padding: 32px 20px; }
+    .nav-tabs .nav-tab { padding: 8px 10px; font-size: 12px; }
+    .nav-brand { display: none; }
+    #app-nav { padding: 0 14px; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="app-nav">
+  <a class="nav-back-hub" href="index.html">
+    <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg>
+    Hub
+  </a>
+  <div class="nav-brand">ARCH<span>/</span>MED <span>·</span> Abdominal Abscess</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('regimens', this)">Regimens</button>
+    <button class="nav-tab" onclick="showTab('coverage', this)">Coverage</button>
+    <button class="nav-tab" onclick="showTab('sources', this)">By Source</button>
+    <button class="nav-tab" onclick="showTab('duration', this)">Duration</button>
+  </div>
+  <div class="nav-right">
+    <span class="nav-tag">SIS 2017/2024</span>
+    <span class="nav-tag">STOP-IT</span>
+  </div>
+</nav>
+
+<div id="root">
+
+<!-- ══ REGIMENS TAB ══════════════════════════════════════════ -->
+<div id="tab-regimens" class="page active">
+  <div class="hero">
+    <div class="hero-eyebrow">Antibiotic Selection</div>
+    <h1>Abdominal Abscess<br><strong>Empiric Regimen Selector</strong></h1>
+    <p class="hero-sub">Evidence-based antibiotic selection guided by acquisition setting, severity, and allergy status. SIS 2017/2024 guidelines with STOP-IT trial duration evidence.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><b>Guideline</b> SIS 2017 / SIS 2024 Update</div>
+      <div class="hero-meta-item"><b>Duration Evidence</b> STOP-IT Trial (Sawyer 2015)</div>
+      <div class="hero-meta-item"><b>Scope</b> Complicated intra-abdominal infections</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">3-Step Selector</div>
+    <div class="section-title">Select an Empiric Regimen</div>
+    <p class="section-body">Answer three questions to generate guideline-concordant antibiotic recommendations.</p>
+
+    <div class="selector-wrap">
+      <div class="step-progress">
+        <div class="step-pip active" id="pip-0"></div>
+        <div class="step-pip" id="pip-1"></div>
+        <div class="step-pip" id="pip-2"></div>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="step-panel active" id="step-0">
+        <div class="step-tag">Step 1 of 3</div>
+        <div class="step-question">Where was this infection acquired?</div>
+        <div class="sel-options">
+          <div class="sel-option" onclick="selectStep(0,'community')">
+            <div class="sel-radio"></div>
+            <div><div class="sel-title">Community-acquired</div><div class="sel-sub">No healthcare contact in prior 90 days</div></div>
+          </div>
+          <div class="sel-option" onclick="selectStep(0,'healthcare')">
+            <div class="sel-radio"></div>
+            <div><div class="sel-title">Healthcare-associated</div><div class="sel-sub">Hospitalized, recent surgery, prior antibiotics, or long-term care</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-panel" id="step-1">
+        <div class="step-tag">Step 2 of 3</div>
+        <div class="step-question">What is the patient's risk level?</div>
+        <div class="sel-options">
+          <div class="sel-option" onclick="selectStep(1,'lower')">
+            <div class="sel-radio"></div>
+            <div><div class="sel-title">Lower risk</div><div class="sel-sub">Stable, no ICU, APACHE II &lt; 10</div></div>
+          </div>
+          <div class="sel-option" onclick="selectStep(1,'higher')">
+            <div class="sel-radio"></div>
+            <div><div class="sel-title">Higher risk / critically ill</div><div class="sel-sub">ICU, APACHE II ≥ 10, immunosuppressed, MDRO concern</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-panel" id="step-2">
+        <div class="step-tag">Step 3 of 3</div>
+        <div class="step-question">Significant β-lactam allergy?</div>
+        <div class="sel-options">
+          <div class="sel-option" onclick="selectStep(2,'none')">
+            <div class="sel-radio"></div>
+            <div><div class="sel-title">No allergy</div><div class="sel-sub">No documented penicillin / cephalosporin / carbapenem allergy</div></div>
+          </div>
+          <div class="sel-option" onclick="selectStep(2,'allergy')">
+            <div class="sel-radio"></div>
+            <div><div class="sel-title">β-Lactam allergy</div><div class="sel-sub">Documented allergy — avoid penicillins, cephalosporins, carbapenems</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div class="result-panel" id="result-panel">
+        <div class="result-header">
+          <div class="result-label" id="result-label">Recommendation</div>
+          <div class="result-title" id="result-title"></div>
+          <div class="result-ctx" id="result-ctx"></div>
+        </div>
+        <div class="cov-chips" id="result-chips"></div>
+        <div id="result-notice"></div>
+        <div class="regimen-card">
+          <div class="rc-header">Preferred Regimens</div>
+          <div id="result-preferred"></div>
+        </div>
+        <div class="regimen-card" id="alt-card" style="display:none">
+          <div class="rc-header">Alternative Regimens</div>
+          <div id="result-alternatives"></div>
+        </div>
+        <div class="duration-box">
+          <div class="dur-num" id="result-dur-num">4</div>
+          <div class="dur-text">
+            <strong>Days of therapy</strong>
+            <span id="result-dur-note"></span>
+          </div>
+        </div>
+        <button class="restart-btn" onclick="restart()">← Start over</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <strong>ARCH Med PFA Project</strong> · Research &amp; Investigational Use Only · Not for Clinical Application
+  </div>
+</div>
+
+<!-- ══ COVERAGE TAB ══════════════════════════════════════════ -->
+<div id="tab-coverage" class="page">
+  <div class="hero">
+    <div class="hero-eyebrow">Pathogen Coverage</div>
+    <h1>Antibiotic <strong>Coverage Matrix</strong></h1>
+    <p class="hero-sub">Spectrum of activity for empiric abdominal abscess antibiotics against key pathogens. ● Full · ◐ Variable · ○ Limited · – None</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><b>CTX</b> Ceftriaxone (Rocephin)</div>
+      <div class="hero-meta-item"><b>ERT</b> Ertapenem (Invanz)</div>
+      <div class="hero-meta-item"><b>PIP</b> Pip-Tazo (Zosyn)</div>
+      <div class="hero-meta-item"><b>MER</b> Meropenem (Merrem)</div>
+      <div class="hero-meta-item"><b>MTZ</b> Metronidazole (Flagyl)</div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="pathogen-col">Pathogen</th>
+            <th>CTX<span class="trade-name">Rocephin</span></th>
+            <th>ERT<span class="trade-name">Invanz</span></th>
+            <th>PIP<span class="trade-name">Zosyn</span></th>
+            <th>FEP<span class="trade-name">Maxipime</span></th>
+            <th>MER<span class="trade-name">Merrem</span></th>
+            <th>CIP<span class="trade-name">Cipro</span></th>
+            <th>AZT<span class="trade-name">Azactam</span></th>
+            <th>CAZ<span class="trade-name">Fortaz</span></th>
+            <th>MTZ<span class="trade-name">Flagyl</span></th>
+          </tr>
+        </thead>
+        <tbody id="cov-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="disclaimer">
+    <strong>ARCH Med PFA Project</strong> · Research &amp; Investigational Use Only · Not for Clinical Application
+  </div>
+</div>
+
+<!-- ══ SOURCES TAB ══════════════════════════════════════════ -->
+<div id="tab-sources" class="page">
+  <div class="hero">
+    <div class="hero-eyebrow">Infection Source</div>
+    <h1>Antibiotics by <strong>Infection Source</strong></h1>
+    <p class="hero-sub">Source-specific organisms, preferred and alternative regimens, and duration recommendations for each abdominal abscess aetiology.</p>
+  </div>
+  <div class="section">
+    <div class="section-label">Select a Source</div>
+    <div class="source-grid" id="source-grid"></div>
+  </div>
+  <div class="disclaimer">
+    <strong>ARCH Med PFA Project</strong> · Research &amp; Investigational Use Only · Not for Clinical Application
+  </div>
+</div>
+
+<!-- ══ DURATION TAB ══════════════════════════════════════════ -->
+<div id="tab-duration" class="page">
+  <div class="hero">
+    <div class="hero-eyebrow">STOP-IT Trial · SIS 2017/2024</div>
+    <h1>Duration of <strong>Antibiotic Therapy</strong></h1>
+    <p class="hero-sub">Sawyer et al. 2015 (STOP-IT): 4 days of therapy after adequate source control was non-inferior to longer courses for clinical cure, SSI, and 30-day mortality.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><b>Trial</b> STOP-IT (Sawyer 2015, NEJM)</div>
+      <div class="hero-meta-item"><b>N</b> 518 patients</div>
+      <div class="hero-meta-item"><b>Finding</b> 4 days ≡ ~8 days</div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-label">Duration Guidelines</div>
+    <div class="section-title">Recommended Treatment Duration</div>
+    <div class="section-body"><p><strong>Core principle (SIS 2017):</strong> Duration is determined by adequacy of source control, not by clinical severity alone. Fever and leukocytosis alone are not indications to extend therapy.</p></div>
+    <div class="dur-table-wrap">
+      <table class="dur-table">
+        <thead>
+          <tr>
+            <th style="width:100px">Duration</th>
+            <th>Clinical Scenario</th>
+            <th>Evidence / Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="dur-days">≤24h</div><div class="dur-label">hours</div></td>
+            <td><div class="dur-scenario">Traumatic bowel injury with early repair (&lt;12h)</div><div class="dur-note">Non-perforated appendicitis with appendectomy</div></td>
+            <td><div class="dur-note">Prophylactic dosing; not therapeutic. Discontinue within 24h of definitive source control.</div></td>
+          </tr>
+          <tr>
+            <td><div class="dur-days">≤4</div><div class="dur-label">days</div></td>
+            <td><div class="dur-scenario">Community-acquired IAI with adequate source control</div><div class="dur-note">Perforated appendicitis, diverticulitis abscess, cholecystitis</div></td>
+            <td><div class="dur-note"><strong>STOP-IT Trial primary endpoint.</strong> 4 days non-inferior to 8.1 days for composite outcome. SIS 2017 Grade A recommendation.</div></td>
+          </tr>
+          <tr>
+            <td><div class="dur-days">≤4–8</div><div class="dur-label">days</div></td>
+            <td><div class="dur-scenario">ICU patients / higher severity IAI</div><div class="dur-note">APACHE II ≥ 10, septic shock, delayed source control</div></td>
+            <td><div class="dur-note">SIS 2024 update: up to 8 days if critically ill. Reassess daily; de-escalate with culture results.</div></td>
+          </tr>
+          <tr>
+            <td><div class="dur-days">4–6</div><div class="dur-label">weeks</div></td>
+            <td><div class="dur-scenario">Pyogenic liver abscess</div><div class="dur-note">Requires drainage for abscesses &gt;3–5 cm. IV then oral step-down.</div></td>
+            <td><div class="dur-note">Prolonged duration required due to poor penetration. Culture-guided oral agents preferred for completion.</div></td>
+          </tr>
+          <tr>
+            <td><div class="dur-days">—</div><div class="dur-label"></div></td>
+            <td><div class="dur-scenario">Inadequate source control</div><div class="dur-note">Undrained abscess, unresected perforated bowel</div></td>
+            <td><div class="dur-note">Duration cannot be defined without source control. Address underlying source urgently. Antibiotics are adjunctive.</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Key Evidence</div>
+    <div class="section-title">STOP-IT Trial Highlights</div>
+    <div class="section-body">
+      <p><strong>Sawyer et al., NEJM 2015.</strong> 518 adults with complicated intra-abdominal infections (perforated appendicitis, diverticulitis, cholecystitis) randomised to fixed 4-day vs. continuation until clinical resolution (~8.1 days).</p>
+      <p><strong>Primary composite outcome</strong> (SSI, recurrent IAI, death) — 4-day group: 21.8% vs. 8-day group: 22.3%. Absolute difference 0.5% (95% CI –7.0 to 8.0%). Non-inferiority demonstrated.</p>
+      <p><strong>Adverse events</strong> were more common in the longer-course group (C. difficile, adverse drug events, prolonged hospitalization).</p>
+      <p><strong>Clinical resolution criteria</strong> (fever, leukocytosis, ileus) were NOT valid endpoints for discontinuation — no correlation with treatment failure.</p>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <strong>ARCH Med PFA Project</strong> · Research &amp; Investigational Use Only · Not for Clinical Application
+  </div>
+</div>
+
+</div><!-- /#root -->
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────────
+const REGIMENS = {
+  community: {
+    lower: {
+      none: { title: "Lower-Risk, Community-Acquired", context: "No β-lactam allergy · Community-acquired · Lower severity",
+        preferred: [{ drug: "Ceftriaxone + Metronidazole", trade: "Rocephin + Flagyl", note: "Most evidence base; preferred first-line" }, { drug: "Ertapenem", trade: "Invanz", note: "Monotherapy; once-daily dosing" }],
+        alternatives: [{ drug: "Moxifloxacin", trade: "Avelox", note: "Monotherapy; oral step-down" }],
+        coverageTypes: ["gn", "ana", "gp"], duration: 4, durationNote: "≤4 days after adequate source control (STOP-IT / SIS 2017)" },
+      allergy: { title: "Lower-Risk — β-Lactam Allergy", context: "β-Lactam allergy · Community-acquired · Lower severity",
+        preferred: [{ drug: "Ciprofloxacin + Metronidazole", trade: "Cipro + Flagyl", note: "Standard β-lactam allergy alternative" }, { drug: "Moxifloxacin", trade: "Avelox", note: "Monotherapy option" }],
+        alternatives: [],
+        coverageTypes: ["gn", "ana", "gp"], duration: 4, durationNote: "≤4 days after adequate source control" }
+    },
+    higher: {
+      none: { title: "Higher-Risk, Community-Acquired", context: "No β-lactam allergy · Community-acquired · Higher severity",
+        preferred: [{ drug: "Piperacillin–Tazobactam", trade: "Zosyn", note: "Highest abscess penetration; covers enterococci" }, { drug: "Cefepime + Metronidazole", trade: "Maxipime + Flagyl", note: "Lowest all-cause mortality in meta-analysis" }, { drug: "Imipenem–Cilastatin", trade: "Primaxin", note: "Monotherapy; reserve for resistant organisms" }, { drug: "Meropenem", trade: "Merrem", note: "Preferred if ESBL suspected" }],
+        alternatives: [{ drug: "Ceftazidime + Metronidazole", trade: "Fortaz + Flagyl", note: "+ Ampicillin if enterococcal coverage needed" }],
+        coverageTypes: ["gn", "ana", "gp"], duration: 4, durationNote: "≤4 days; up to 8 days if ICU (SIS 2024)" },
+      allergy: { title: "Higher-Risk — β-Lactam Allergy", context: "β-Lactam allergy · Community-acquired · Higher severity",
+        preferred: [{ drug: "Aztreonam + Metronidazole + Vancomycin", trade: "Azactam + Flagyl + Vancocin", note: "Complete GN/anaerobe/GP cover" }],
+        alternatives: [],
+        coverageTypes: ["gn", "ana", "gp"], duration: 4, durationNote: "≤4 days; up to 8 days if ICU" }
+    }
+  },
+  healthcare: {
+    lower: {
+      none: { title: "Healthcare-Associated", context: "No β-lactam allergy · Healthcare-associated · Standard risk",
+        preferred: [{ drug: "Piperacillin–Tazobactam ± Vancomycin", trade: "Zosyn ± Vancocin", note: "Add vancomycin if MRSA risk" }, { drug: "Meropenem + Ampicillin", trade: "Merrem + Principen", note: "For MDRO risk" }],
+        alternatives: [{ drug: "Ceftazidime–Avibactam + Metronidazole", trade: "Avycaz + Flagyl", note: "For confirmed ESBL/resistant organisms" }],
+        coverageTypes: ["gn", "ana", "gp", "fun"], duration: 4, durationNote: "≤4 days; consider Candida coverage if critically ill",
+        notice: "Consider empiric echinocandin if ICU + prior broad-spectrum abx + upper GI perforation." },
+      allergy: { title: "Healthcare-Associated — β-Lactam Allergy", context: "β-Lactam allergy · Healthcare-associated",
+        preferred: [{ drug: "Aztreonam + Metronidazole + Vancomycin", trade: "Azactam + Flagyl + Vancocin", note: "Aztreonam minimal cross-reactivity" }],
+        alternatives: [{ drug: "Tigecycline + Colistin", trade: "Tygacil + Coly-Mycin", note: "Last resort — high mortality with tigecycline" }],
+        coverageTypes: ["gn", "ana", "gp"], duration: 4, durationNote: "≤4 days after source control" }
+    },
+    higher: {
+      none: { title: "Healthcare-Associated — Critically Ill", context: "No β-lactam allergy · ICU / MDRO suspected",
+        preferred: [{ drug: "Meropenem + Vancomycin", trade: "Merrem + Vancocin", note: "Broadest cover; de-escalate with cultures" }, { drug: "Imipenem–Cilastatin + Vancomycin", trade: "Primaxin + Vancocin", note: "Alternative to meropenem" }],
+        alternatives: [{ drug: "Ceftazidime–Avibactam + Metronidazole + Vancomycin", trade: "Avycaz + Flagyl + Vancocin", note: "Carbapenem-sparing if ESBL confirmed" }],
+        coverageTypes: ["gn", "gp", "fun"], duration: 8, durationNote: "≤8 days after source control (SIS 2024); reassess daily",
+        notice: "Empiric antifungal (micafungin/caspofungin) recommended in critically ill with upper GI source." },
+      allergy: { title: "Healthcare-Associated, Critically Ill — β-Lactam Allergy", context: "β-Lactam allergy · ICU / MDRO suspected",
+        preferred: [{ drug: "Aztreonam + Metronidazole + Vancomycin + Echinocandin", trade: "Azactam + Flagyl + Vancocin + Micafungin", note: "Full empiric cover" }],
+        alternatives: [],
+        coverageTypes: ["gn", "ana", "gp", "fun"], duration: 8, durationNote: "≤8 days; ID consultation strongly recommended" }
+    }
+  }
+};
+
+const COVERAGE_GROUPS = [
+  { group: "Gram-Negative", pathogens: [
+    { name: "E. coli", CTX:4,ERT:4,PIP:4,FEP:4,MER:4,CIP:3,AZT:4,CAZ:4,MTZ:1 },
+    { name: "E. coli (ESBL)", CTX:1,ERT:4,PIP:2,FEP:2,MER:4,CIP:2,AZT:1,CAZ:4,MTZ:1 },
+    { name: "K. pneumoniae", CTX:4,ERT:4,PIP:4,FEP:4,MER:4,CIP:3,AZT:4,CAZ:4,MTZ:1 },
+    { name: "Pseudomonas", CTX:1,ERT:1,PIP:4,FEP:4,MER:4,CIP:4,AZT:4,CAZ:4,MTZ:1 },
+    { name: "Enterobacter", CTX:2,ERT:4,PIP:3,FEP:4,MER:4,CIP:3,AZT:2,CAZ:4,MTZ:1 }]
+  },
+  { group: "Gram-Positive", pathogens: [
+    { name: "Strep anginosus", CTX:4,ERT:4,PIP:4,FEP:4,MER:4,CIP:3,AZT:1,CAZ:1,MTZ:1 },
+    { name: "E. faecalis", CTX:1,ERT:1,PIP:4,FEP:1,MER:1,CIP:2,AZT:1,CAZ:1,MTZ:1 },
+    { name: "MRSA", CTX:1,ERT:1,PIP:1,FEP:1,MER:1,CIP:1,AZT:1,CAZ:1,MTZ:1 }]
+  },
+  { group: "Anaerobes", pathogens: [
+    { name: "B. fragilis", CTX:1,ERT:4,PIP:4,FEP:1,MER:4,CIP:1,AZT:1,CAZ:1,MTZ:4 },
+    { name: "Peptostreptococcus", CTX:4,ERT:4,PIP:4,FEP:4,MER:4,CIP:2,AZT:1,CAZ:1,MTZ:4 },
+    { name: "Clostridium", CTX:3,ERT:4,PIP:4,FEP:3,MER:4,CIP:1,AZT:1,CAZ:1,MTZ:4 }]
+  },
+  { group: "Fungi", pathogens: [
+    { name: "Candida spp.", note: "Echinocandin required", CTX:1,ERT:1,PIP:1,FEP:1,MER:1,CIP:1,AZT:1,CAZ:1,MTZ:1 }]
+  }
+];
+
+const COV_DRUGS = ["CTX","ERT","PIP","FEP","MER","CIP","AZT","CAZ","MTZ"];
+
+const SOURCE_DETAILS = {
+  "Appendicitis": { subtitle: "Perforated appendicitis — leading community-acquired source",
+    organisms: [{ name: "Escherichia coli", note: "~46% of isolates; dominant pathogen" }, { name: "Streptococcus anginosus group", note: "Abscess-forming; common in young patients" }, { name: "Bacteroides fragilis group", note: "Predominant anaerobe with perforation" }, { name: "Peptostreptococcus spp.", note: "Gram-positive anaerobe" }, { name: "Klebsiella pneumoniae", note: "~10% of isolates" }],
+    preferred: [{ drug: "Ceftriaxone + Metronidazole", trade: "Rocephin + Flagyl", note: "First-line, community-acquired" }, { drug: "Ertapenem", trade: "Invanz", note: "Monotherapy alternative" }],
+    alternatives: [{ drug: "Piperacillin–Tazobactam", trade: "Zosyn", note: "If higher severity or ESBL concern" }, { drug: "Ciprofloxacin + Metronidazole", trade: "Cipro + Flagyl", note: "β-lactam allergy" }],
+    duration: "≤4 days after source control (appendectomy/drainage). ≤24 hrs if non-perforated." },
+  "Cholecystitis": { subtitle: "Complicated cholecystitis with biliary perforation or infection",
+    organisms: [{ name: "Escherichia coli", note: "Most common biliary pathogen" }, { name: "Klebsiella pneumoniae", note: "Common in biliary infections" }, { name: "Enterococcus faecalis", note: "Requires pip-tazo or IMP for coverage" }, { name: "Bacteroides fragilis group", note: "Gangrenous / perforated cholecystitis" }, { name: "Clostridium spp.", note: "Emphysematous cholecystitis" }],
+    preferred: [{ drug: "Piperacillin–Tazobactam", trade: "Zosyn", note: "Covers enterococci; higher risk" }, { drug: "Ceftriaxone + Metronidazole", trade: "Rocephin + Flagyl", note: "Lower-risk, community-acquired" }],
+    alternatives: [{ drug: "Ertapenem", trade: "Invanz", note: "Does NOT cover Enterococcus" }, { drug: "Imipenem–Cilastatin", trade: "Primaxin", note: "Covers Enterococcus; higher severity" }],
+    duration: "≤24 hrs if uncomplicated. ≤4 days if perforated/abscess with source control." },
+  "Diverticulitis": { subtitle: "Perforated diverticulitis — tends to harbor resistant organisms",
+    organisms: [{ name: "Escherichia coli", note: "Dominant; ESBL-producing strains increasing" }, { name: "Bacteroides fragilis group", note: "Predominant anaerobe; distal GI" }, { name: "Enterococcus spp.", note: "More common vs. proximal GI sources" }, { name: "Klebsiella pneumoniae", note: "Including ESBL-producing strains" }, { name: "Clostridium spp.", note: "Anaerobic; distal GI flora" }],
+    preferred: [{ drug: "Piperacillin–Tazobactam", trade: "Zosyn", note: "Higher-risk or elderly patients" }, { drug: "Ceftriaxone + Metronidazole", trade: "Rocephin + Flagyl", note: "Lower-risk, community-acquired" }],
+    alternatives: [{ drug: "Meropenem", trade: "Merrem", note: "If ESBL suspected" }, { drug: "Ceftazidime–Avibactam + Metronidazole", trade: "Avycaz + Flagyl", note: "Confirmed ESBL or carbapenem-sparing" }],
+    duration: "≤4 days after source control. Drain + antibiotics for contained abscesses ≥4 cm." },
+  "Postoperative": { subtitle: "Post-surgical IAI — Crohn's, hepatobiliary, colorectal surgery",
+    organisms: [{ name: "Enterococcus spp. (incl. VRE)", note: "Increased vs. community-acquired" }, { name: "Staphylococcus aureus (MRSA)", note: "After abdominal wall procedures" }, { name: "Pseudomonas aeruginosa", note: "Prior antibiotics, prolonged hospitalization" }, { name: "Candida spp.", note: "After broad-spectrum abx; upper GI leak" }, { name: "ESBL Enterobacteriaceae", note: "Prior antibiotic exposure" }],
+    preferred: [{ drug: "Piperacillin–Tazobactam ± Vancomycin", trade: "Zosyn ± Vancocin", note: "Add vancomycin for MRSA risk" }, { drug: "Meropenem + Vancomycin", trade: "Merrem + Vancocin", note: "If MDRO or critically ill" }],
+    alternatives: [{ drug: "Ceftazidime–Avibactam + Metronidazole", trade: "Avycaz + Flagyl", note: "Carbapenem-sparing for ESBL" }, { drug: "Echinocandin (add-on)", trade: "Micafungin / Caspofungin", note: "If Candida peritonitis risk" }],
+    duration: "≤4 days; up to ≤8 days if ICU (SIS 2024). ID consultation recommended." },
+  "Pyogenic Liver Abscess": { subtitle: "Most common visceral abscess; biliary or hematogenous",
+    organisms: [{ name: "Klebsiella pneumoniae", note: "Dominant in Asia-Pacific; risk of metastatic endophthalmitis" }, { name: "Escherichia coli", note: "Biliary source; common in Western populations" }, { name: "Streptococcus anginosus group", note: "Hematogenous / dental/GI seeding" }, { name: "Bacteroides fragilis group", note: "Biliary or portal venous source" }, { name: "Enterococcus spp.", note: "Biliary source" }],
+    preferred: [{ drug: "Ceftriaxone + Metronidazole", trade: "Rocephin + Flagyl", note: "Community-acquired; culture-guided preferred" }, { drug: "Piperacillin–Tazobactam", trade: "Zosyn", note: "Higher-risk / biliary source" }],
+    alternatives: [{ drug: "Meropenem", trade: "Merrem", note: "Severe sepsis or ESBL Klebsiella" }, { drug: "Ciprofloxacin + Metronidazole", trade: "Cipro + Flagyl", note: "β-lactam allergy; oral step-down" }],
+    duration: "4–6 weeks total (IV then oral). Drainage required for abscesses >3–5 cm." },
+  "Trauma": { subtitle: "Penetrating or blunt abdominal trauma with bowel injury",
+    organisms: [{ name: "Escherichia coli", note: "Colonic/small bowel contamination" }, { name: "Bacteroides fragilis group", note: "Colonic perforation" }, { name: "Enterococcus spp.", note: "Colonic source" }, { name: "Staphylococcus aureus", note: "Skin/wound contamination" }, { name: "Clostridium spp.", note: "Soil/environmental; open trauma" }],
+    preferred: [{ drug: "Ceftriaxone + Metronidazole", trade: "Rocephin + Flagyl", note: "Perioperative prophylaxis / early treatment" }, { drug: "Piperacillin–Tazobactam", trade: "Zosyn", note: "Established infection / delayed presentation" }],
+    alternatives: [{ drug: "Imipenem–Cilastatin", trade: "Primaxin", note: "Heavy fecal contamination" }, { drug: "Aztreonam + Metronidazole + Vancomycin", trade: "Azactam + Flagyl + Vancocin", note: "β-lactam allergy" }],
+    duration: "≤24 hrs if early source control. ≤4 days if established infection. Reassess 48–72 hrs." }
+};
+
+// ── TAB SWITCHING ─────────────────────────────────────────────────────────────
+function showTab(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── REGIMEN SELECTOR ─────────────────────────────────────────────────────────
+const selections = {};
+function selectStep(stepIndex, value) {
+  const keys = ['acq', 'risk', 'allergy'];
+  selections[keys[stepIndex]] = value;
+  if (stepIndex < 2) {
+    document.getElementById('step-' + stepIndex).classList.remove('active');
+    document.getElementById('step-' + (stepIndex + 1)).classList.add('active');
+    document.getElementById('pip-' + stepIndex).classList.remove('active');
+    document.getElementById('pip-' + stepIndex).classList.add('done');
+    document.getElementById('pip-' + (stepIndex + 1)).classList.add('active');
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  const { acq, risk, allergy } = selections;
+  const regimen = REGIMENS[acq][risk][allergy];
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.step-pip').forEach(p => { p.classList.remove('active'); p.classList.add('done'); });
+
+  document.getElementById('result-label').textContent = 'Recommended Regimen';
+  document.getElementById('result-title').textContent = regimen.title;
+  document.getElementById('result-ctx').textContent = regimen.context;
+
+  const chipLabels = { gn: "Gram-neg", gp: "Gram-pos", ana: "Anaerobes", fun: "Antifungals" };
+  document.getElementById('result-chips').innerHTML = regimen.coverageTypes.map(t =>
+    `<span class="chip chip-${t}">${chipLabels[t]}</span>`).join('');
+
+  if (regimen.notice) {
+    document.getElementById('result-notice').innerHTML = `<div class="notice-box">⚠ ${regimen.notice}</div>`;
+  } else {
+    document.getElementById('result-notice').innerHTML = '';
+  }
+
+  document.getElementById('result-preferred').innerHTML = regimen.preferred.map(r =>
+    `<div class="rc-item"><div class="rc-drug">${r.drug}<span class="rc-trade">${r.trade}</span></div><div class="rc-note">${r.note}</div></div>`).join('');
+
+  if (regimen.alternatives && regimen.alternatives.length) {
+    document.getElementById('alt-card').style.display = 'block';
+    document.getElementById('result-alternatives').innerHTML = regimen.alternatives.map(r =>
+      `<div class="rc-item alt"><div class="rc-drug">${r.drug}<span class="rc-trade">${r.trade}</span></div><div class="rc-note">${r.note}</div></div>`).join('');
+  } else {
+    document.getElementById('alt-card').style.display = 'none';
+  }
+
+  document.getElementById('result-dur-num').textContent = regimen.duration;
+  document.getElementById('result-dur-note').textContent = regimen.durationNote;
+
+  document.getElementById('result-panel').classList.add('active');
+}
+
+function restart() {
+  Object.keys(selections).forEach(k => delete selections[k]);
+  document.getElementById('result-panel').classList.remove('active');
+  document.querySelectorAll('.step-panel').forEach((p, i) => {
+    p.classList.toggle('active', i === 0);
+  });
+  document.querySelectorAll('.step-pip').forEach((p, i) => {
+    p.classList.remove('done');
+    p.classList.toggle('active', i === 0);
+  });
+}
+
+// ── COVERAGE TABLE ────────────────────────────────────────────────────────────
+function buildCoverageTable() {
+  const dots = { 4: '<span class="d4">●</span>', 3: '<span class="d3">◐</span>', 2: '<span class="d2">○</span>', 1: '<span class="d1">–</span>' };
+  const tbody = document.getElementById('cov-tbody');
+  let html = '';
+  COVERAGE_GROUPS.forEach(g => {
+    html += `<tr class="group-header"><td colspan="10">${g.group}</td></tr>`;
+    g.pathogens.forEach(p => {
+      html += `<tr><td class="pathogen-col">${p.name}${p.note ? `<br><span style="font-size:11px;color:var(--text3);font-style:italic;font-weight:400">${p.note}</span>` : ''}</td>`;
+      COV_DRUGS.forEach(d => { html += `<td>${dots[p[d]] || dots[1]}</td>`; });
+      html += '</tr>';
+    });
+  });
+  tbody.innerHTML = html;
+}
+
+// ── SOURCE CARDS ──────────────────────────────────────────────────────────────
+function buildSourceCards() {
+  const grid = document.getElementById('source-grid');
+  grid.innerHTML = Object.entries(SOURCE_DETAILS).map(([name, d]) => `
+    <div class="source-card" id="src-${name.replace(/\s/g,'-')}">
+      <div class="source-card-header" onclick="toggleSource('${name.replace(/\s/g,'-')}')">
+        <div>
+          <div class="source-name">${name}</div>
+          <div class="source-sub">${d.subtitle}</div>
+        </div>
+        <div class="source-toggle">+</div>
+      </div>
+      <div class="source-body">
+        <div class="source-org-list">
+          ${d.organisms.map(o => `<div class="source-org"><span class="source-org-name">${o.name}</span><span class="source-org-note">${o.note}</span></div>`).join('')}
+        </div>
+        <div class="source-drugs">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);margin-bottom:8px;">Preferred</div>
+          ${d.preferred.map(r => `<div class="source-drug-row"><div class="sdrug">${r.drug}<span class="sdrug-trade">${r.trade}</span></div><div class="sdrug-note">${r.note}</div></div>`).join('')}
+          ${d.alternatives.length ? `<div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);margin:12px 0 8px;">Alternatives</div>${d.alternatives.map(r => `<div class="source-drug-row alt"><div class="sdrug">${r.drug}<span class="sdrug-trade">${r.trade}</span></div><div class="sdrug-note">${r.note}</div></div>`).join('')}` : ''}
+        </div>
+        <div class="source-duration"><strong>Duration:</strong> ${d.duration}</div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleSource(id) {
+  const card = document.getElementById('src-' + id);
+  card.classList.toggle('expanded');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+buildCoverageTable();
+buildSourceCards();
+</script>
+</body>
+</html>

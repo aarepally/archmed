@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electroporation in Infection Control — ARCH Med PFA Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:     oklch(97% 0.012 75);
+    --bg2:    white;
+    --bg3:    oklch(93% 0.016 70);
+    --border: oklch(87% 0.020 65);
+    --border2: oklch(80% 0.022 65);
+    --text:   oklch(22% 0.015 50);
+    --text2:  oklch(42% 0.012 50);
+    --text3:  oklch(62% 0.010 50);
+    --teal:   oklch(48% 0.10 185);
+    --teal-dim: oklch(92% 0.04 185);
+    --teal-mid: oklch(66% 0.08 185);
+    --amber:  oklch(55% 0.14 75);
+    --amber-dim: oklch(94% 0.04 75);
+    --red:    oklch(42% 0.12 25);
+    --red-dim: oklch(93% 0.04 25);
+    --mono:   'Source Sans 3', monospace;
+    --sans:   'Source Sans 3', system-ui, sans-serif;
+    --serif:  'Lora', Georgia, serif;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  #app-nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: oklch(97% 0.012 75 / 0.94);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 0;
+    height: 56px;
+    padding: 0 24px;
+  }
+  .nav-back-hub {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--sans); font-size: 12px; font-weight: 600;
+    color: var(--teal); text-decoration: none;
+    padding: 5px 10px; border-radius: 6px;
+    border: 1px solid var(--teal-mid);
+    margin-right: 16px; white-space: nowrap;
+    transition: all 0.15s;
+    background: var(--teal-dim);
+  }
+  .nav-back-hub:hover { background: oklch(88% 0.05 185); border-color: var(--teal); }
+  .nav-back-hub svg { width: 12px; height: 12px; }
+  .nav-brand {
+    font-family: var(--serif); font-size: 15px; font-weight: 600;
+    color: var(--text); letter-spacing: 0.01em;
+    margin-right: 32px; white-space: nowrap;
+  }
+  .nav-brand span { color: var(--text3); }
+  .nav-tabs { display: flex; gap: 2px; flex: 1; }
+  .nav-tab {
+    background: none; border: none; cursor: pointer;
+    font-family: var(--sans); font-size: 13px; font-weight: 500;
+    color: var(--text3); padding: 8px 16px; border-radius: 6px;
+    transition: all 0.15s; letter-spacing: 0.01em;
+  }
+  .nav-tab:hover { color: var(--text); background: oklch(0% 0 0 / 0.04); }
+  .nav-tab.active { color: var(--teal); background: var(--teal-dim); }
+  .nav-badge {
+    font-family: var(--sans); font-size: 10px; font-weight: 600;
+    background: var(--teal-dim); color: var(--teal);
+    border: 1px solid var(--teal-mid); border-radius: 3px;
+    padding: 1px 5px; margin-left: 6px;
+  }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .nav-tag {
+    font-family: var(--sans); font-size: 10px; font-weight: 600;
+    color: var(--text3); border: 1px solid var(--border2);
+    padding: 3px 8px; border-radius: 3px;
+  }
+
+  /* MAIN LAYOUT */
+  #root { padding-top: 56px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* HERO */
+  .hero {
+    padding: 72px 48px 56px;
+    max-width: 1100px; margin: 0 auto;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-eyebrow {
+    font-family: var(--mono); font-size: 11px; font-weight: 500;
+    color: var(--teal); letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+  }
+  .hero-eyebrow::before {
+    content: ''; width: 24px; height: 1px; background: var(--teal);
+  }
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(28px, 4vw, 46px); font-weight: 400; line-height: 1.15;
+    letter-spacing: -0.02em; margin-bottom: 8px;
+  }
+  .hero h1 strong { font-weight: 700; }
+  .hero-sub {
+    font-size: 16px; color: var(--text2); max-width: 640px;
+    font-style: italic; font-family: var(--serif);
+    margin-bottom: 32px; line-height: 1.7;
+  }
+  .hero-meta {
+    display: flex; gap: 24px; flex-wrap: wrap;
+  }
+  .hero-meta-item {
+    font-family: var(--mono); font-size: 11px; color: var(--text3);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .hero-meta-item b { color: var(--text2); font-weight: 500; }
+
+  /* SECTION */
+  .section { padding: 48px; max-width: 1100px; margin: 0 auto; }
+  .section + .section { border-top: 1px solid var(--border); }
+
+  .section-label {
+    font-family: var(--mono); font-size: 11px; font-weight: 500;
+    color: var(--teal); letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: var(--serif);
+    font-size: 22px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.01em;
+  }
+  .section-body {
+    color: var(--text2); line-height: 1.75; max-width: 760px;
+    font-size: 14.5px;
+  }
+  .section-body p { margin-bottom: 12px; }
+  .section-body strong { color: var(--text); font-weight: 500; }
+
+  /* TWO-COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+  @media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* CARDS */
+  .card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 24px;
+  }
+  .card-label {
+    font-family: var(--mono); font-size: 10px; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px;
+  }
+  .card-label.re { color: var(--teal); }
+  .card-label.ire { color: var(--amber); }
+  .card h3 { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+  .card-stat {
+    font-family: var(--mono); font-size: 24px; font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .card-stat.re { color: var(--teal); }
+  .card-stat.ire { color: var(--amber); }
+  .card-desc { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+  /* DATA TABLE */
+  .data-table-wrap { overflow-x: auto; margin-top: 24px; border-radius: 10px; border: 1px solid var(--border); }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th {
+    font-family: var(--mono); font-size: 10px; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text3); padding: 12px 16px; text-align: left;
+    background: var(--bg2); border-bottom: 1px solid var(--border2);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    vertical-align: top; line-height: 1.5;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: oklch(0% 0 0 / 0.02); }
+  .data-table .param { font-weight: 600; color: var(--text); }
+  .data-table .re-val { color: var(--teal); font-family: var(--mono); font-size: 12px; }
+  .data-table .ire-val { color: var(--amber); font-family: var(--mono); font-size: 12px; }
+  .data-table .note { color: var(--text2); font-size: 12px; }
+  .data-table .ranked { display: inline-flex; align-items: center; gap: 4px; }
+  .rank-badge {
+    font-family: var(--mono); font-size: 9px; font-weight: 500;
+    background: var(--teal-dim); color: var(--teal);
+    border: 1px solid var(--teal-mid); border-radius: 3px;
+    padding: 1px 5px;
+  }
+
+  /* EVIDENCE TABLE */
+  .ev-table td { font-size: 12.5px; }
+  .ev-table .study { color: var(--text); font-weight: 500; }
+  .ev-table .pathogen { color: var(--amber); font-family: var(--mono); font-size: 11px; }
+  .ev-table .result { color: var(--teal); }
+  .ev-table .limit { color: var(--text3); font-size: 11.5px; font-style: italic; }
+  .ev-table .new-badge {
+    font-family: var(--mono); font-size: 9px;
+    background: var(--teal-dim); color: var(--teal);
+    border: 1px solid var(--teal-mid); border-radius: 3px;
+    padding: 1px 5px; margin-left: 4px; vertical-align: middle;
+  }
+  .ev-row-expanded td { background: oklch(93% 0.016 70); }
+  .ev-expand-btn {
+    background: none; border: none; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; color: var(--teal);
+    padding: 3px 8px; border-radius: 4px;
+    border: 1px solid var(--teal-mid);
+    transition: all 0.15s;
+  }
+  .ev-expand-btn:hover { background: var(--teal-dim); }
+
+  /* FILTER BAR */
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .filter-btn {
+    background: none; border: 1px solid var(--border2); cursor: pointer;
+    font-family: var(--mono); font-size: 11px; color: var(--text3);
+    padding: 5px 12px; border-radius: 5px; transition: all 0.15s;
+  }
+  .filter-btn:hover { color: var(--text); border-color: var(--text3); }
+  .filter-btn.active { color: var(--teal); border-color: var(--teal); background: var(--teal-dim); }
+  .filter-btn.active.amber { color: var(--amber); border-color: var(--amber); background: var(--amber-dim); }
+
+  /* CALCULATOR */
+  .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 24px; }
+  @media (max-width: 700px) { .calc-grid { grid-template-columns: 1fr; } }
+  .calc-input-group { margin-bottom: 24px; }
+  .calc-label {
+    font-family: var(--mono); font-size: 11px; color: var(--text2);
+    margin-bottom: 8px; display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .calc-label .val {
+    font-size: 14px; font-weight: 500; color: var(--teal);
+  }
+  .calc-slider {
+    width: 100%; -webkit-appearance: none; appearance: none;
+    height: 4px; border-radius: 2px;
+    background: var(--border); outline: none;
+    cursor: pointer;
+  }
+  .calc-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--teal); cursor: pointer;
+    box-shadow: 0 0 8px oklch(48% 0.10 185 / 0.4);
+  }
+  .calc-slider::-moz-range-thumb {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--teal); cursor: pointer; border: none;
+  }
+  .calc-result {
+    background: var(--bg2); border: 1px solid var(--border2);
+    border-radius: 10px; padding: 28px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .calc-result-label {
+    font-family: var(--mono); font-size: 11px; color: var(--text3);
+    text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;
+  }
+  .calc-result-num {
+    font-family: var(--mono); font-size: 48px; font-weight: 500;
+    line-height: 1; margin-bottom: 6px;
+    transition: color 0.3s;
+  }
+  .calc-result-unit {
+    font-family: var(--mono); font-size: 14px; color: var(--text2);
+    margin-bottom: 20px;
+  }
+  .calc-formula {
+    font-family: var(--mono); font-size: 12px; color: var(--text3);
+    background: var(--bg3); border-radius: 6px; padding: 10px 14px;
+    margin-top: 12px; line-height: 1.8;
+  }
+  .calc-formula .hl { color: var(--teal); }
+  .calc-interp {
+    font-size: 13px; color: var(--text2); margin-top: 12px; line-height: 1.6;
+  }
+  .calc-zone {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 5px; margin-top: 8px;
+    font-family: var(--mono); font-size: 11px; font-weight: 500;
+  }
+  .calc-zone.re { background: var(--teal-dim); color: var(--teal); border: 1px solid var(--teal-mid); }
+  .calc-zone.ire { background: var(--amber-dim); color: var(--amber); border: 1px solid oklch(66% 0.10 75); }
+  .calc-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .calc-zone.re .calc-dot { background: var(--teal); }
+  .calc-zone.ire .calc-dot { background: var(--amber); }
+
+  /* ANIMATION STAGE */
+  .anim-stage {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 32px; margin-top: 24px;
+    overflow: hidden; position: relative;
+  }
+  .anim-controls {
+    display: flex; gap: 10px; margin-top: 20px; align-items: center;
+  }
+  .anim-btn {
+    background: var(--bg3); border: 1px solid var(--border2); cursor: pointer;
+    font-family: var(--mono); font-size: 12px; color: var(--text2);
+    padding: 7px 16px; border-radius: 6px; transition: all 0.15s;
+  }
+  .anim-btn:hover { color: var(--text); border-color: var(--text2); }
+  .anim-btn.active { color: var(--teal); border-color: var(--teal); background: var(--teal-dim); }
+  .anim-step-label {
+    font-family: var(--mono); font-size: 12px; color: var(--text3);
+    margin-left: auto;
+  }
+
+  /* COMPARISON TABLE */
+  .compare-wrap { margin-top: 24px; }
+  .compare-row {
+    display: grid; grid-template-columns: 200px 1fr 1fr;
+    border-bottom: 1px solid var(--border);
+  }
+  .compare-row:first-child {
+    border-bottom: 2px solid var(--border2);
+  }
+  .compare-cell {
+    padding: 14px 18px; font-size: 13px;
+  }
+  .compare-row:first-child .compare-cell {
+    font-family: var(--mono); font-size: 11px; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3);
+    background: var(--bg2);
+  }
+  .compare-row:first-child .compare-cell.re { color: var(--teal); }
+  .compare-row:first-child .compare-cell.ire { color: var(--amber); }
+  .compare-row:hover .compare-cell { background: oklch(0% 0 0 / 0.015); }
+  .compare-cell.feature { color: var(--text2); font-weight: 500; font-size: 12.5px; }
+  .compare-cell.re-data { color: var(--teal); }
+  .compare-cell.ire-data { color: var(--amber); }
+  .compare-badge {
+    display: inline-block; font-family: var(--mono); font-size: 10px;
+    padding: 2px 6px; border-radius: 3px; margin-top: 2px;
+  }
+  .compare-badge.good { background: var(--teal-dim); color: var(--teal); }
+  .compare-badge.warn { background: var(--amber-dim); color: var(--amber); }
+  .compare-badge.bad { background: var(--red-dim); color: var(--red); }
+
+  /* BARRIERS */
+  .barriers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+  @media (max-width: 700px) { .barriers-grid { grid-template-columns: 1fr; } }
+  .barrier-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .barrier-card:hover { border-color: var(--border2); background: var(--bg3); background: oklch(93% 0.016 70); }
+  .barrier-card.expanded { border-color: var(--amber); }
+  .barrier-num {
+    font-family: var(--mono); font-size: 11px; color: var(--text3); margin-bottom: 8px;
+  }
+  .barrier-title { font-size: 14px; font-weight: 600; margin-bottom: 0px; }
+  .barrier-body {
+    font-size: 13px; color: var(--text2); margin-top: 12px; line-height: 1.65;
+    display: none;
+  }
+  .barrier-card.expanded .barrier-body { display: block; }
+  .barrier-card.expanded .barrier-title { color: var(--amber); }
+
+  /* CITATIONS */
+  .cite-list { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .cite-item {
+    display: flex; gap: 16px; padding: 14px 16px;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 8px; transition: all 0.15s;
+  }
+  .cite-item.new-study { border-left: 3px solid var(--teal); }
+  .cite-item:hover { border-color: var(--border2); }
+  .cite-num {
+    font-family: var(--mono); font-size: 12px; font-weight: 500;
+    color: var(--teal); min-width: 24px;
+  }
+  .cite-body { flex: 1; }
+  .cite-ref { font-size: 13px; color: var(--text2); line-height: 1.55; }
+  .cite-ref strong { color: var(--text); font-weight: 500; }
+  .cite-tag {
+    font-family: var(--mono); font-size: 10px; color: var(--text3);
+    background: var(--bg3); border-radius: 3px; padding: 2px 6px;
+    margin-top: 6px; display: inline-block;
+  }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    text-align: center; padding: 24px 48px;
+    font-family: var(--mono); font-size: 11px; color: var(--text3);
+    border-top: 1px solid var(--border);
+    max-width: 1100px; margin: 0 auto;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .hero, .section { padding: 32px 20px; }
+    .nav-tabs .nav-tab { padding: 8px 10px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="app-nav">
+  <a class="nav-back-hub" href="index.html">
+    <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg>
+    Hub
+  </a>
+  <div class="nav-brand">ARCH<span>/</span>MED <span>·</span> PFA</div>
+  <div class="nav-tabs" id="nav-tabs"></div>
+  <div class="nav-right">
+    <span class="nav-tag">May 2026</span>
+    <span class="nav-tag">Research Summary</span>
+  </div>
+</nav>
+
+<div id="root"></div>
+
+<script type="text/babel">
+
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const PARAMS = [
+  {
+    param: "Electric Field Strength",
+    re: "200–600 V/cm",
+    ire: "1,000–3,000 V/cm",
+    note: "Lower RE fields spare host tissue; IRE must exceed lethal threshold for all targets",
+    rank: null
+  },
+  {
+    param: "Pulse Duration",
+    re: "10 µs – 10 ms",
+    ire: "50–100 µs",
+    note: "Ranked #1 most important (Rubin 2019 Taguchi). Ec = 962.15 – 9.55(tp) – 1.89(N) + 0.77(I)",
+    rank: 1
+  },
+  {
+    param: "Number of Pulses",
+    re: "1–10 pulses",
+    ire: "80–100 pulses",
+    note: "Ranked #2 (Rubin 2019). 80 pulses → 5.53 log₁₀ A. baumannii kill in vivo (Golberg 2015)",
+    rank: 2
+  },
+  {
+    param: "Pulse Repetition Rate",
+    re: "1–10 Hz",
+    ire: "Up to 5,000 Hz; ELF-PEF: 0.2–2 Hz",
+    note: "Ranked #3 (minimal independent impact, Rubin 2019). Cardiac sync required for IRE >1 Hz",
+    rank: 3
+  },
+  {
+    param: "Waveform",
+    re: "Monopolar square, sinusoidal, bipolar",
+    ire: "Monopolar/bipolar square; H-FIRE bipolar bursts",
+    note: "H-FIRE eliminates muscle contractions; avoids general anesthesia requirement"
+  },
+  {
+    param: "Electrode Geometry",
+    re: "Surface pads, plate electrodes, needle arrays",
+    ire: "Parallel needle arrays 1–2 cm spacing; CT/US-guided probes",
+    note: "RE allows non-invasive delivery; IRE requires precise percutaneous placement"
+  },
+  {
+    param: "Membrane Resealing",
+    re: "Seconds to minutes (reversible)",
+    ire: "Permanent — no resealing",
+    note: "Determines therapeutic window for co-delivered antibiotics in RE (6-min window, S. aureus)"
+  },
+  {
+    param: "Anesthesia",
+    re: "Often not required",
+    ire: "General anesthesia + neuromuscular blockade",
+    note: "Significant procedural burden for IRE limits use in critically ill patients"
+  },
+  {
+    param: "Thermal Effects",
+    re: "Minimal (non-thermal at low field)",
+    ire: "Minimal if parameterized correctly; high pulse counts risk heating",
+    note: "Both modalities maintain non-thermal advantage when parameters are optimized"
+  }
+];
+
+const EVIDENCE = [
+  {
+    study: "Rouientan et al., 2026",
+    journal: "JVIR (Letter)",
+    pathogen: "Aliya system / PEF taxonomy",
+    method: "Letter to Editor — terminology analysis of biphasic monopolar IRE (Aliya, Galvanize Therapeutics) vs. multineedle IRE (NanoKnife)",
+    result: "Aliya is high-frequency biphasic IRE — an IRE-based PEF device. PEF and IRE are not distinct modalities; IRE is a mechanistic subset of PEF. Proposes monophasic vs. biphasic IRE nomenclature.",
+    limitation: "Letter/commentary — no new experimental data; terminology/classification focus only",
+    type: "IRE", new: true
+  },
+  {
+    study: "Golberg et al., 2015",
+    journal: "J Burn Care Res",
+    pathogen: "MDR Acinetobacter baumannii",
+    method: "500 V/mm, 70 µs, 1 Hz, 80 pulses — in vivo murine 3rd-degree burn",
+    result: "5.53 ± 0.30 log₁₀ CFU reduction immediately; 4.91 ± 0.71 log₁₀ at 3h. Tissue architecture preserved.",
+    limitation: "Single strain, small animal model, no antibiotic combination tested",
+    type: "IRE", new: true, award: "2014 Lindberg Award"
+  },
+  {
+    study: "Rubin et al., 2019",
+    journal: "Adv Wound Care",
+    pathogen: "P. aeruginosa + S. epidermidis",
+    method: "Taguchi L9 orthogonal design; 40/50/60 µs × 100–200 pulses ± antibiotics",
+    result: "Ec = 308.8 V/mm (P. aeruginosa); hurdle effect reduces Ec to 155.6 V/mm with antibiotics (50% reduction). R² = 0.868.",
+    limitation: "In vitro planktonic; antibiotic hurdle less pronounced in S. epidermidis",
+    type: "RE", new: true
+  },
+  {
+    study: "Novickij et al., 2018",
+    journal: "Molecules",
+    pathogen: "MRSA clinical isolate (septic patient)",
+    method: "PEF 5–20 kV/cm, 100 µs × 8 pulses; 5 antibiotics tested",
+    result: "Doxycycline: 1,000-fold MIC reduction. Gentamicin: complete inactivation at ALL field strengths. VRSA (vancomycin): NO additive effect.",
+    limitation: "VRSA resistance NOT overcome — critical patient selection implication",
+    type: "RE", new: true
+  },
+  {
+    study: "Mohamed et al., 2024",
+    journal: "Appl Microbiol Biotechnol",
+    pathogen: "Klebsiella pneumoniae biofilm",
+    method: "ELF-PEF at resonance frequency 0.8 Hz, 60 min",
+    result: "96.5% growth inhibition; biofilm reduction 36–47%; broad antibiotic sensitization",
+    limitation: "In vitro only; optimal frequency varies by strain",
+    type: "RE", new: false
+  },
+  {
+    study: "Scientific Reports, 2025",
+    journal: "Sci Reports",
+    pathogen: "Staphylococcus aureus biofilm",
+    method: "Low-intensity sinusoidal RE + vancomycin (simultaneous)",
+    result: "~3 log₁₀ reduction within 6-min vulnerability window",
+    limitation: "Window closes in 12 min; no effect at 60-min delay",
+    type: "RE", new: false
+  },
+  {
+    study: "Stratford et al., 2015",
+    journal: "PMC4729586",
+    pathogen: "MDR Pseudomonas aeruginosa biofilm",
+    method: "High-voltage microsecond PEF alone (no antibiotic)",
+    result: "4.8 log₁₀ reduction — near-complete eradication of MDR biofilm",
+    limitation: "IRE-range fields required; tissue damage risk in vivo",
+    type: "IRE", new: false
+  },
+  {
+    study: "Muratori et al., 2018",
+    journal: "PMC6162327",
+    pathogen: "Pseudomonas aeruginosa wound infection",
+    method: "Non-invasive nanosecond EP + acetic acid 1% (murine model)",
+    result: "Near-complete in vivo eradication of surface wound infection",
+    limitation: "Murine model only; acetic acid adjuvant required",
+    type: "RE", new: false
+  },
+  {
+    study: "Choudhury et al., 2024",
+    journal: "Microbiol Spectrum",
+    pathogen: "MRSA biofilm",
+    method: "Nanosecond PEF (nsPEF) + doxycycline or vancomycin",
+    result: "Modest 0.5–0.6 log₁₀ additional kill; membrane permeabilization confirmed",
+    limitation: "Gains modest; MRSA biofilm remains highly resistant overall",
+    type: "RE", new: false
+  },
+  {
+    study: "Bhardwaj et al., 2021",
+    journal: "Foods PMC8003612",
+    pathogen: "S. aureus + P. putida",
+    method: "PEF treatment then recovery in nutrient medium",
+    result: "Sublethally injured cells resuscitated and regrew in rich medium",
+    limitation: "Critical safety concern: re-growth risk if treatment is incomplete",
+    type: "SAFETY", new: false
+  }
+];
+
+const COMPARE_ROWS = [
+  { feature: "Primary mechanism", re: "Transient permeabilization → antibiotic/agent uptake", ire: "Permanent membrane disruption → direct bacterial death" },
+  { feature: "Host tissue impact", re: "Spares host cells at low fields", ire: "Non-selective; preserves collagen scaffolds (Golberg 2015)", reGood: true, ireWarn: true },
+  { feature: "Voltage requirement", re: "200–600 V/cm (reducible to 155.6 V/mm with antibiotics)", ire: "1,000–3,000 V/cm; 500 V/mm effective in vivo", reGood: true },
+  { feature: "Antibiotic synergy", re: "Central strategy — efflux-based resistance overcome; VRSA: NOT overcome", ire: "Not primary; can potentiate residual activity" },
+  { feature: "Biofilm applicability", re: "Opens vulnerability window; requires simultaneous antibiotic delivery", ire: "Physical disruption; direct kill without antibiotic dependence" },
+  { feature: "Speed of effect", re: "Slower; depends on antibiotic diffusion", ire: "Faster; cell death begins with pulse delivery" },
+  { feature: "Anesthesia", re: "Often not required", ire: "General anesthesia + neuromuscular blockade", reGood: true, ireBad: true },
+  { feature: "Best clinical niche", re: "Surface wounds, MRSA with aminoglycosides/fluoroquinolones", ire: "MDR burn wound infections; pan-resistant organisms" },
+  { feature: "Clinical evidence", re: "In vitro + small animal models", ire: "Golberg 2015 in vivo (5.53 log₁₀); extensive oncology data" },
+  { feature: "Key limitation", re: "6-min window; sub-lethal injury → re-growth risk; VRSA unresponsive", ire: "Bacteria need 10–100× higher field; pus environment shunts field" }
+];
+
+const BARRIERS = [
+  {
+    num: "5.1",
+    title: "The Bacterial Size Problem",
+    body: "Bacteria are 1–5 µm vs 10–100 µm for mammalian cells. Induced transmembrane voltage scales with cell radius, so bacteria require 10–100× higher fields than host cells. Any field strong enough to kill bacteria outright will also destroy surrounding host tissue — eliminating the non-selective advantage. This fundamental biophysical constraint cannot be engineered around without frequency- or targeting-based selectivity.",
+    applies: "Both"
+  },
+  {
+    num: "5.2",
+    title: "The Abscess Microenvironment",
+    body: "Abscess fluid is a high-conductivity ionic medium. High ionic strength shunts the electric field through dissolved ions rather than across bacterial membranes, dramatically reducing transmembrane voltage at the bacterial level. Energy dissipates as resistive heating — generating the thermal effects IRE is designed to avoid. This problem is most severe in large, liquid-filled cavities.",
+    applies: "IRE"
+  },
+  {
+    num: "5.3",
+    title: "Sub-lethal Injury and Bacterial Recovery",
+    body: "If the delivered field is insufficient to kill all bacteria — highly probable given heterogeneous field distribution in infected tissue — sublethally injured bacteria activate stress response programs. Complete resuscitation and regrowth of S. aureus and P. putida following PEF treatment has been demonstrated (Bhardwaj 2021). An abscess cavity is exactly such a nutrient-rich environment. The IDPEF protocol (Golberg 2015) addresses this with scheduled re-treatments before bacteria can regrow.",
+    applies: "Both"
+  },
+  {
+    num: "5.4",
+    title: "Narrow Vulnerability Window",
+    body: "The 6-minute vulnerability window identified in S. aureus biofilm studies demands precise temporal coordination between electric field delivery and antibiotic administration. For RE to be clinically useful in deep tissue infections, a delivery system capable of both simultaneous electroporation and local antibiotic infusion would be required. No such device has been developed or tested in humans.",
+    applies: "RE"
+  },
+  {
+    num: "5.5",
+    title: "Resistance Mechanism Specificity",
+    body: "PEF-antibiotic combination therapy is NOT universally effective. VRSA showed NO improvement because the VanA/B resistance mechanism operates extracellularly (D-Ala-D-Ala binding site alteration), independent of efflux pump activity. As MRSA strains increasingly acquire glycopeptide resistance, the utility of PEF + vancomycin will erode. Resistance surveillance — including PCR for VanA/B genes — is a prerequisite for any clinical protocol.",
+    applies: "RE"
+  },
+  {
+    num: "5.6",
+    title: "Immune System Collateral Damage",
+    body: "Abscesses contain neutrophils, macrophages, and other immune effectors actively containing the infection. Electroporation at fields sufficient to kill bacteria will also destroy these cells, removing local immune containment. This could allow residual bacteria to disseminate beyond the abscess capsule — converting a contained infection into septicemia.",
+    applies: "Both"
+  }
+];
+
+// ─── ANIMATION COMPONENT ────────────────────────────────────────────────────
+
+function ElectroporationAnimation() {
+  const canvasRef = useRef(null);
+  const animRef = useRef(null);
+  const [mode, setMode] = useState('idle');
+  const [step, setStep] = useState(0);
+  const stateRef = useRef({ mode: 'idle', step: 0, t: 0 });
+
+  const STEPS = {
+    idle: ["Normal membrane — intact lipid bilayer", "No external field applied"],
+    re: ["1 — Field applied: pores forming transiently", "2 — Antibiotic enters through open pores", "3 — Field off: pores reseal, bacteria sensitized"],
+    ire: ["1 — High-field pulses: massive pore formation", "2 — Permanent membrane disruption", "3 — Cell contents leak — bacterial death"]
+  };
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let raf;
+    let t = 0;
+    let pores = [];
+    let particles = [];
+
+    function initPores(count, permanent) {
+      pores = Array.from({ length: count }, (_, i) => ({
+        angle: (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.3,
+        size: 0,
+        maxSize: permanent ? 14 + Math.random() * 8 : 6 + Math.random() * 4,
+        permanent,
+        open: true
+      }));
+    }
+
+    function initParticles() {
+      particles = Array.from({ length: 12 }, (_, i) => ({
+        x: Math.random() * 60 - 30,
+        y: Math.random() * 60 - 30,
+        vx: 0, vy: 0,
+        r: 3, inside: true,
+        color: '#4ade80'
+      }));
+    }
+
+    function draw(ts) {
+      const { mode, step } = stateRef.current;
+      t = ts / 1000;
+      const W = canvas.width, H = canvas.height;
+      const cx = W / 2, cy = H / 2;
+      const rx = 120, ry = 72;
+
+      ctx.clearRect(0, 0, W, H);
+
+      ctx.strokeStyle = 'rgba(0,0,0,0.04)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+      for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+      if (mode !== 'idle') {
+        const fieldIntensity = mode === 'ire' ? 1 : 0.5;
+        const fieldColor = mode === 'ire' ? 'rgba(160,100,0,' : 'rgba(0,128,115,';
+        for (let i = 0; i < 5; i++) {
+          const x = (i / 4) * W;
+          const grad = ctx.createLinearGradient(x, 0, x, H);
+          grad.addColorStop(0, fieldColor + (0.12 * fieldIntensity) + ')');
+          grad.addColorStop(0.5, fieldColor + '0)');
+          grad.addColorStop(1, fieldColor + (0.12 * fieldIntensity) + ')');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([6, 10]);
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, H);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        const arrowColor = mode === 'ire' ? '#a06010' : '#007a70';
+        ctx.fillStyle = arrowColor + (mode === 'ire' ? 'aa' : '66');
+        for (let i = 1; i < 4; i++) {
+          const x = (i / 4) * W;
+          const ay = cy - 30 - Math.sin(t * 2 + i) * 5;
+          ctx.beginPath();
+          ctx.moveTo(x, ay); ctx.lineTo(x - 6, ay + 14); ctx.lineTo(x + 6, ay + 14);
+          ctx.closePath(); ctx.fill();
+          const by = cy + 30 + Math.sin(t * 2 + i) * 5;
+          ctx.beginPath();
+          ctx.moveTo(x, by + 14); ctx.lineTo(x - 6, by); ctx.lineTo(x + 6, by);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, ry);
+      const baseColor = mode === 'ire' && step >= 2 ? 'rgba(200,50,50,0.07)' : 'rgba(0,128,115,0.06)';
+      const midColor = mode === 'ire' && step >= 2 ? 'rgba(200,50,50,0.02)' : 'rgba(0,128,115,0.02)';
+      grad.addColorStop(0, baseColor);
+      grad.addColorStop(1, midColor);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx - 12, ry - 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(0,128,115,0.1)';
+      ctx.strokeStyle = 'rgba(0,128,115,0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 28, 22, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(0,100,90,0.8)';
+      ctx.font = '10px Source Sans 3';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('DNA', cx, cy);
+
+      const memPulse = mode !== 'idle' ? Math.sin(t * 6) * 2 : 0;
+      const memColor = mode === 'ire' ? (step >= 2 ? '#c82020' : '#a06010') : '#007a70';
+      const memAlpha = mode === 'ire' && step >= 2 ? 0.4 : 1;
+
+      ctx.save();
+      ctx.globalAlpha = memAlpha;
+      ctx.strokeStyle = memColor;
+      ctx.lineWidth = mode === 'ire' && step >= 2 ? 1.5 : 3;
+      ctx.shadowColor = memColor;
+      ctx.shadowBlur = mode === 'ire' && step >= 1 ? 20 : 8;
+
+      if (pores.length === 0) {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx + memPulse, ry + memPulse * 0.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        let prevAngle = 0;
+        for (let p of pores) {
+          const gap = p.open ? (p.size / p.maxSize) * 0.18 : 0;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx + memPulse, ry + memPulse * 0.5, 0, prevAngle, p.angle - gap);
+          ctx.stroke();
+          prevAngle = p.angle + gap;
+        }
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx + memPulse, ry + memPulse * 0.5, 0, prevAngle, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      for (let p of pores) {
+        if (p.size < 0.1) continue;
+        const px = cx + (rx + memPulse) * Math.cos(p.angle);
+        const py = cy + (ry + memPulse * 0.5) * Math.sin(p.angle);
+        ctx.fillStyle = p.permanent ? 'rgba(200,40,40,0.75)' : 'rgba(0,128,115,0.75)';
+        ctx.beginPath();
+        ctx.arc(px, py, p.size * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (mode === 're' && step >= 1) {
+        for (let p of particles) {
+          if (p.inside) continue;
+          const targetPore = pores[0];
+          if (targetPore) {
+            const tx = cx + (rx + memPulse) * Math.cos(targetPore.angle);
+            const ty = cy + (ry + memPulse * 0.5) * Math.sin(targetPore.angle);
+            const dx = tx - p.x, dy = ty - p.y;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            if (dist > 5) {
+              p.x += dx / dist * 1.2;
+              p.y += dy / dist * 1.2;
+            } else {
+              p.x = cx + (Math.random() - 0.5) * 40;
+              p.y = cy + (Math.random() - 0.5) * 30;
+              p.inside = true;
+            }
+          }
+          ctx.fillStyle = '#2a8040';
+          ctx.shadowColor = '#4ade80';
+          ctx.shadowBlur = 6;
+          ctx.beginPath();
+          ctx.arc(p.x + cx + 80, p.y + cy - 20, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+        for (let p of particles) {
+          if (!p.inside) continue;
+          ctx.fillStyle = 'rgba(42,128,64,0.6)';
+          ctx.beginPath();
+          ctx.arc(p.x + cx, p.y + cy, p.r * 0.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      if (mode === 'ire' && step >= 2) {
+        for (let p of pores) {
+          const px = cx + (rx + memPulse) * Math.cos(p.angle);
+          const py = cy + (ry + memPulse * 0.5) * Math.sin(p.angle);
+          for (let i = 0; i < 3; i++) {
+            const angle = p.angle + (Math.random() - 0.5) * 0.6;
+            const dist = 20 + Math.random() * 30 + (t % 2) * 15;
+            const lx = px + Math.cos(angle) * dist;
+            const ly = py + Math.sin(angle) * dist;
+            ctx.fillStyle = `rgba(239,68,68,${0.4 - dist / 80})`;
+            ctx.beginPath();
+            ctx.arc(lx, ly, 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.font = '11px Source Sans 3';
+      ctx.textAlign = 'center';
+      if (mode === 'idle' || mode === 're') {
+        ctx.fillText('Lipid bilayer', cx, cy - ry - 16);
+      }
+      if (mode !== 'idle') {
+        const fieldLabel = mode === 'ire' ? 'High-field IRE' : 'Low-field RE';
+        const fieldLabelColor = mode === 'ire' ? 'rgba(160,100,0,0.9)' : 'rgba(0,128,115,0.9)';
+        ctx.fillStyle = fieldLabelColor;
+        ctx.font = '11px Source Sans 3';
+        ctx.fillText(fieldLabel, cx, 18);
+        ctx.fillText(mode === 'ire' ? '1,000–3,000 V/cm' : '200–600 V/cm', cx, 33);
+      }
+
+      for (let p of pores) {
+        if (p.open && p.size < p.maxSize) {
+          p.size += 0.4;
+        } else if (!p.open && p.size > 0) {
+          p.size = Math.max(0, p.size - 0.3);
+        }
+      }
+
+      raf = requestAnimationFrame(draw);
+    }
+
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const setModeAndStep = (newMode, newStep) => {
+    setMode(newMode);
+    setStep(newStep);
+    stateRef.current = { mode: newMode, step: newStep, t: 0 };
+  };
+
+  const handleModeBtn = (m) => {
+    setModeAndStep(m, 0);
+  };
+
+  const steps = STEPS[mode] || STEPS.idle;
+
+  return (
+    <div>
+      <div style={{ display: 'flex', gap: 12, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+        <button className={`anim-btn ${mode === 'idle' ? 'active' : ''}`} onClick={() => handleModeBtn('idle')}>Normal cell</button>
+        <button className={`anim-btn ${mode === 're' ? 'active' : ''}`} onClick={() => handleModeBtn('re')}>Reversible EP (RE)</button>
+        <button className={`anim-btn ${mode === 'ire' ? 'active' : ''}`} style={mode === 'ire' ? { color: 'var(--amber)', borderColor: 'var(--amber)', background: 'var(--amber-dim)' } : {}} onClick={() => handleModeBtn('ire')}>Irreversible EP (IRE)</button>
+        <span style={{ marginLeft: 'auto', fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--text3)' }}>
+          {steps.length > 1 && mode !== 'idle' ? `Phase ${step + 1}/${steps.length}` : ''}
+        </span>
+      </div>
+      <div className="anim-stage" style={{ padding: 0, overflow: 'hidden', position: 'relative', minHeight: 220 }}>
+        <canvas ref={canvasRef} width={700} height={220} style={{ width: '100%', height: 220, display: 'block' }}
+          data-mode={mode} />
+        <div style={{
+          position: 'absolute', bottom: 0, left: 0, right: 0,
+          background: 'linear-gradient(transparent, rgba(255,252,248,0.95))',
+          padding: '24px 24px 16px',
+          display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between'
+        }}>
+          <div style={{ fontFamily: 'var(--mono)', fontSize: 12, color: mode === 'ire' ? 'var(--amber)' : 'var(--teal)' }}>
+            {steps[step]}
+          </div>
+          {steps.length > 1 && (
+            <div style={{ display: 'flex', gap: 6 }}>
+              {steps.map((_, i) => (
+                <button key={i}
+                  onClick={() => setModeAndStep(mode, i)}
+                  style={{
+                    width: 28, height: 28, borderRadius: 5, border: '1px solid',
+                    borderColor: i === step ? (mode === 'ire' ? 'var(--amber)' : 'var(--teal)') : 'var(--border2)',
+                    background: i === step ? (mode === 'ire' ? 'var(--amber-dim)' : 'var(--teal-dim)') : 'transparent',
+                    color: i === step ? (mode === 'ire' ? 'var(--amber)' : 'var(--teal)') : 'var(--text3)',
+                    fontFamily: 'var(--mono)', fontSize: 11, cursor: 'pointer'
+                  }}>{i + 1}</button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── CALCULATOR COMPONENT ────────────────────────────────────────────────────
+
+function EcCalculator() {
+  const [tp, setTp] = useState(60);
+  const [N, setN] = useState(150);
+  const [I, setI] = useState(400);
+
+  const Ec = 962.15 - 9.55 * tp - 1.89 * N + 0.77 * (I / 1000);
+  const EcClamped = Math.max(0, Ec);
+  const zoneLabel = EcClamped < 200 ? 'Below threshold' : EcClamped < 600 ? 'RE range' : EcClamped < 1000 ? 'IRE threshold' : 'IRE range';
+  const zoneClass = EcClamped < 600 ? 're' : 'ire';
+
+  const ecColor = EcClamped < 200 ? 'var(--text3)'
+    : EcClamped < 600 ? 'var(--teal)'
+    : 'var(--amber)';
+
+  return (
+    <div>
+      <div style={{ marginBottom: 16 }}>
+        <p className="section-body" style={{ fontSize: 13, marginBottom: 0 }}>
+          Rubin et al. (2019) derived this regression model from Taguchi L9 optimization
+          for <em>P. aeruginosa</em> and <em>S. epidermidis</em>. Adjust parameters to
+          calculate the critical electric field (E<sub>c</sub>) required for bacterial inactivation. R² = 0.868.
+        </p>
+      </div>
+      <div className="calc-grid">
+        <div>
+          <div className="calc-input-group">
+            <div className="calc-label">
+              <span>Pulse Duration (t<sub>p</sub>)</span>
+              <span className="val">{tp} µs</span>
+            </div>
+            <input type="range" className="calc-slider" min={40} max={100} step={1} value={tp}
+              onChange={e => setTp(+e.target.value)} />
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--text3)', marginTop: 4 }}>
+              <span>40 µs</span><span>Ranked #1 most important</span><span>100 µs</span>
+            </div>
+          </div>
+
+          <div className="calc-input-group">
+            <div className="calc-label">
+              <span>Number of Pulses (N)</span>
+              <span className="val">{N}</span>
+            </div>
+            <input type="range" className="calc-slider" min={40} max={200} step={10} value={N}
+              onChange={e => setN(+e.target.value)} />
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--text3)', marginTop: 4 }}>
+              <span>40</span><span>Ranked #2 most important</span><span>200</span>
+            </div>
+          </div>
+
+          <div className="calc-input-group">
+            <div className="calc-label">
+              <span>Pulse Interval (I)</span>
+              <span className="val">{I} ms</span>
+            </div>
+            <input type="range" className="calc-slider" min={350} max={450} step={10} value={I}
+              onChange={e => setI(+e.target.value)} />
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--text3)', marginTop: 4 }}>
+              <span>350 ms</span><span>Ranked #3 (minimal impact)</span><span>450 ms</span>
+            </div>
+          </div>
+
+          <div style={{ padding: '14px 16px', background: 'var(--bg3)', borderRadius: 8, marginTop: 8 }}>
+            <div style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--text3)', marginBottom: 8 }}>HURDLE EFFECT (antibiotic combination)</div>
+            <div style={{ fontFamily: 'var(--mono)', fontSize: 13, color: 'var(--teal)' }}>
+              {(EcClamped * 0.5).toFixed(1)} V/mm
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--text2)', marginTop: 4 }}>
+              ~50% reduction when combined with sub-inhibitory antibiotics (P. aeruginosa, Rubin 2019)
+            </div>
+          </div>
+        </div>
+
+        <div className="calc-result">
+          <div className="calc-result-label">Critical Electric Field (Ec)</div>
+          <div className="calc-result-num" style={{ color: ecColor }}>
+            {EcClamped.toFixed(1)}
+          </div>
+          <div className="calc-result-unit">V/mm (= V/cm × 0.1)</div>
+
+          <div className={`calc-zone ${zoneClass}`}>
+            <div className="calc-dot"></div>
+            {zoneLabel}
+          </div>
+
+          <div className="calc-formula">
+            E<sub>c</sub> = 962.15<br/>
+            − 9.55 × <span className="hl">{tp}</span> (t<sub>p</sub>)<br/>
+            − 1.89 × <span className="hl">{N}</span> (N)<br/>
+            + 0.77 × <span className="hl">{(I/1000).toFixed(3)}</span> (I)<br/>
+            = <span className="hl">{EcClamped.toFixed(1)}</span> V/mm
+          </div>
+
+          <div className="calc-interp">
+            {EcClamped < 200 && <span>⚠ Below practical threshold — field may be insufficient for any bacterial inactivation.</span>}
+            {EcClamped >= 200 && EcClamped < 600 && <span>✓ Reversible EP range — suitable for antibiotic potentiation and biofilm sensitization. Host tissue spared.</span>}
+            {EcClamped >= 600 && EcClamped < 1000 && <span>⚡ IRE threshold zone — approaching irreversible territory. Mammalian cell damage likely.</span>}
+            {EcClamped >= 1000 && <span>⚡ IRE range — direct bacterial kill. General anesthesia + neuromuscular blockade required. <em>P. aeruginosa</em> Ec = 308.8 V/mm (base), 155.6 V/mm with antibiotics.</span>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── EVIDENCE TABLE ──────────────────────────────────────────────────────────
+
+function EvidenceTable() {
+  const [filter, setFilter] = useState('ALL');
+  const [expanded, setExpanded] = useState(null);
+
+  const filters = ['ALL', 'RE', 'IRE', 'SAFETY', '★ New'];
+  const filtered = EVIDENCE.filter(e => {
+    if (filter === 'ALL') return true;
+    if (filter === '★ New') return e.new;
+    return e.type === filter;
+  });
+
+  return (
+    <div>
+      <div className="filter-bar">
+        {filters.map(f => (
+          <button key={f}
+            className={`filter-btn ${filter === f ? 'active' : ''} ${f === 'IRE' && filter === 'IRE' ? 'amber' : ''}`}
+            onClick={() => setFilter(f)}>{f}</button>
+        ))}
+        <span style={{ marginLeft: 'auto', fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--text3)', alignSelf: 'center' }}>
+          {filtered.length} studies
+        </span>
+      </div>
+      <div className="data-table-wrap">
+        <table className="data-table ev-table">
+          <thead>
+            <tr>
+              <th style={{ width: '14%' }}>Study</th>
+              <th style={{ width: '14%' }}>Pathogen</th>
+              <th style={{ width: '16%' }}>Method</th>
+              <th style={{ width: '22%' }}>Key Result</th>
+              <th style={{ width: '12%' }}>Type</th>
+              <th style={{ width: '8%' }}></th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((e, i) => (
+              <React.Fragment key={i}>
+                <tr style={expanded === i ? { background: 'oklch(93% 0.016 70)' } : {}}>
+                  <td>
+                    <div className="study">
+                      {e.study}
+                      {e.new && <span className="new-badge">★ New</span>}
+                    </div>
+                    <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--text3)', marginTop: 2 }}>{e.journal}</div>
+                    {e.award && <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--amber)', marginTop: 3 }}>🏆 {e.award}</div>}
+                  </td>
+                  <td><span className="pathogen">{e.pathogen}</span></td>
+                  <td><span className="note">{e.method}</span></td>
+                  <td><span className="result">{e.result}</span></td>
+                  <td>
+                    <span className={`calc-zone ${e.type === 'IRE' ? 'ire' : e.type === 'SAFETY' ? '' : 're'}`}
+                      style={e.type === 'SAFETY' ? { background: 'var(--red-dim)', color: 'var(--red)', border: '1px solid rgba(239,68,68,0.4)' } : {}}>
+                      <span className="calc-dot"></span>
+                      {e.type}
+                    </span>
+                  </td>
+                  <td>
+                    <button className="ev-expand-btn" onClick={() => setExpanded(expanded === i ? null : i)}>
+                      {expanded === i ? '▲' : '▼'}
+                    </button>
+                  </td>
+                </tr>
+                {expanded === i && (
+                  <tr className="ev-row-expanded">
+                    <td colSpan={6} style={{ padding: '12px 16px' }}>
+                      <div style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--text3)', marginBottom: 6 }}>LIMITATION / NOTE</div>
+                      <div style={{ fontSize: 13, color: 'var(--text2)', fontStyle: 'italic' }}>{e.limitation}</div>
+                    </td>
+                  </tr>
+                )}
+              </React.Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ─── PAGES ───────────────────────────────────────────────────────────────────
+
+function OverviewPage() {
+  return (
+    <div>
+      <div className="hero">
+        <div className="hero-eyebrow">ARCH Med PFA Project — Research Summary</div>
+        <h1>Electroporation in<br/><strong>Infection Control</strong></h1>
+        <p className="hero-sub">
+          Pulse Parameters, Mechanisms, and Clinical Applications of Reversible and Irreversible Electroporation
+        </p>
+        <div className="hero-meta">
+          <div className="hero-meta-item">Updated <b>May 2026</b></div>
+          <div className="hero-meta-item">Incorporates <b>Novickij 2018 · Golberg 2015 · Rubin 2019</b></div>
+          <div className="hero-meta-item">Status <b>Research / Investigational</b></div>
+        </div>
+      </div>
+
+      <div className="section">
+        <div className="section-label">1 — Overview</div>
+        <div className="section-title">What is Electroporation?</div>
+        <div className="section-body">
+          <p>Electroporation is a biophysical phenomenon in which externally applied pulsed electric fields (PEF) create transient or permanent nanoscale pores in cell membranes by elevating the transmembrane potential above a critical threshold. When the induced transmembrane voltage (V<sub>tm</sub>) exceeds approximately <strong>0.5–1.0 V</strong>, the lipid bilayer destabilizes and pores form.</p>
+          <p>Whether those pores reseal — and whether the cell survives — depends entirely on the pulse parameters delivered. This defines two fundamentally different therapeutic regimes.</p>
+          <p style={{ fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--text3)', background: 'var(--bg3)', padding: '10px 14px', borderRadius: 6, display: 'inline-block' }}>
+            V<sub>tm</sub> ≈ 1.5 × E × r × f(θ) &nbsp;|&nbsp; E = field strength, r = cell radius, f(θ) = geometric factor
+          </p>
+        </div>
+
+        <div className="two-col" style={{ marginTop: 28 }}>
+          <div className="card" style={{ borderColor: 'oklch(66% 0.08 185)' }}>
+            <div className="card-label re">Reversible EP (RE)</div>
+            <h3>Cell Survives</h3>
+            <div className="card-stat re">200–600 V/cm</div>
+            <div className="card-desc" style={{ marginBottom: 12 }}>Pores reseal within seconds to minutes. Primary use: drug/gene delivery enhancement, antibiotic potentiation, biofilm sensitization.</div>
+            <div style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--teal)', borderTop: '1px solid var(--border)', paddingTop: 10 }}>
+              Key advantage: Preserves host cell viability; enables co-delivery strategies
+            </div>
+          </div>
+          <div className="card" style={{ borderColor: 'oklch(66% 0.10 75)' }}>
+            <div className="card-label ire">Irreversible EP (IRE / PFA)</div>
+            <h3>Cell Dies</h3>
+            <div className="card-stat ire">1,000–3,000 V/cm</div>
+            <div className="card-desc" style={{ marginBottom: 12 }}>Permanent membrane disruption. Primary use: tissue ablation (tumors, arrhythmia), direct bacterial killing.</div>
+            <div style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--amber)', borderTop: '1px solid var(--border)', paddingTop: 10 }}>
+              Key advantage: Non-thermal, non-selective cell death; preserves extracellular matrix (Golberg 2015)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="section">
+        <div className="section-label">Mechanism — Interactive</div>
+        <div className="section-title">Membrane Dynamics</div>
+        <div className="section-body"><p>Explore the biophysical mechanism of each modality. Select a mode to visualize the membrane response, pore formation, and — for RE — antibiotic co-delivery.</p></div>
+        <ElectroporationAnimation />
+      </div>
+
+      <div className="section">
+        <div className="section-label">Bacterial Size Problem</div>
+        <div className="section-title">Central Biophysical Challenge</div>
+        <div className="section-body">
+          <p>Bacteria are <strong>1–5 µm</strong> in diameter versus <strong>10–100 µm</strong> for mammalian cells. Since induced transmembrane voltage scales with cell radius, bacteria require <strong>10–100× higher field strengths</strong> than host cells to achieve the same degree of electroporation. This is the central obstacle to any in-vivo application.</p>
+          <p>Rubin et al. (2019) demonstrate one partial solution: rod-shaped gram-negative bacteria (P. aeruginosa) are more susceptible than spherical gram-positive cocci (S. epidermidis) under identical conditions — allowing some degree of species selectivity with field parameter optimization.</p>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginTop: 24 }}>
+          {[
+            { label: 'Mammalian cell', size: '10–100 µm', field: '200–400 V/cm', color: 'var(--teal)' },
+            { label: 'Bacteria (rod, gram−)', size: '1–5 µm', field: '1,000–3,000 V/cm', color: 'var(--amber)' },
+            { label: 'Bacteria (cocci, gram+)', size: '0.5–2 µm', field: '>3,000 V/cm', color: 'var(--red)' }
+          ].map((c, i) => (
+            <div key={i} style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, padding: '16px 18px' }}>
+              <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--text3)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{c.label}</div>
+              <div style={{ fontFamily: 'var(--mono)', fontSize: 18, fontWeight: 500, color: c.color }}>{c.size}</div>
+              <div style={{ fontSize: 12, color: 'var(--text2)', marginTop: 4 }}>Lethal threshold:</div>
+              <div style={{ fontFamily: 'var(--mono)', fontSize: 13, color: c.color }}>{c.field}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="section">
+        <div className="section-label">Near-Term Clinical Applications</div>
+        <div className="section-title">Most Promising Niches</div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16, marginTop: 24 }}>
+          {[
+            { title: 'Burn Wound Infections (MDR)', priority: 'HIGHEST PRIORITY', type: 'IRE', desc: 'Golberg 2015: 5.53 log₁₀ kill of MDR A. baumannii in third-degree burns. Direct electrode access, tissue already disrupted. IDPEF protocol for regrowth prevention.', evidence: '★ In vivo murine data' },
+            { title: 'Chronic Wound Biofilm', priority: 'HIGH PRIORITY', type: 'RE', desc: 'MRSA + doxycycline: 1,000-fold MIC reduction (Novickij 2018). P. aeruginosa Ec reducible 50% with antibiotics. Non-invasive surface delivery.', evidence: '★ In vitro + animal data' },
+            { title: 'Irrigated Abscess Cavities', priority: 'MODERATE', type: 'RE/IRE', desc: 'After drainage: catheter-delivered RE with simultaneous antibiotic irrigation. Avoids high-conductivity problem of intact abscess. IRE of residual biofilm on wall.', evidence: 'Theoretical / proposed' },
+            { title: 'Implant Infections', priority: 'MODERATE', type: 'RE', desc: 'After debridement: RE through implant-tissue interface + local antibiotic during vulnerability window. Rubin 2019 Ec = 308.8 V/mm (reducible to 155.6 V/mm) as design target.', evidence: 'Theoretical / proposed' }
+          ].map((a, i) => (
+            <div key={i} className="card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
+                <div className={`card-label ${a.type.includes('IRE') ? 'ire' : 're'}`}>{a.type}</div>
+                <div style={{ fontFamily: 'var(--mono)', fontSize: 9, color: i === 0 ? 'var(--amber)' : 'var(--text3)', border: '1px solid', borderColor: i === 0 ? 'var(--amber)' : 'var(--border2)', padding: '2px 7px', borderRadius: 3 }}>{a.priority}</div>
+              </div>
+              <h3 style={{ fontSize: 14, marginBottom: 8 }}>{a.title}</h3>
+              <p style={{ fontSize: 13, color: 'var(--text2)', lineHeight: 1.6, marginBottom: 10 }}>{a.desc}</p>
+              <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--text3)' }}>{a.evidence}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="section">
+        <div className="section-label">5 — Critical Barriers</div>
+        <div className="section-title">Barriers to Clinical Translation</div>
+        <div className="section-body"><p>Click any barrier to expand details. These apply specifically to infection treatment contexts and represent the most significant obstacles before clinical trials.</p></div>
+        <BarriersSection />
+      </div>
+
+      <div className="disclaimer">
+        ARCH Med PFA Project — Internal Research Document · For research and investigational use only · Not for clinical application
+      </div>
+    </div>
+  );
+}
+
+function BarriersSection() {
+  const [expanded, setExpanded] = useState(null);
+  return (
+    <div className="barriers-grid">
+      {BARRIERS.map((b, i) => (
+        <div key={i} className={`barrier-card ${expanded === i ? 'expanded' : ''}`} onClick={() => setExpanded(expanded === i ? null : i)}>
+          <div className="barrier-num">{b.num} · Applies to: {b.applies}</div>
+          <div className="barrier-title">{b.title}</div>
+          <div className="barrier-body">{b.body}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ParametersPage() {
+  const [view, setView] = useState('table');
+
+  return (
+    <div>
+      <div className="section">
+        <div className="section-label">2 — Pulse Parameters</div>
+        <div className="section-title">Reversible vs. Irreversible Electroporation</div>
+        <div className="section-body">
+          <p>The distinction between reversible and irreversible electroporation is not a binary switch — it is a continuum governed by interdependent pulse parameters. Increasing any one parameter shifts the outcome toward irreversible cell death.</p>
+        </div>
+        <div style={{ display: 'flex', gap: 8, marginTop: 20 }}>
+          <button className={`filter-btn ${view === 'table' ? 'active' : ''}`} onClick={() => setView('table')}>Parameter Table</button>
+          <button className={`filter-btn ${view === 'compare' ? 'active' : ''}`} onClick={() => setView('compare')}>Side-by-Side Comparison</button>
+        </div>
+      </div>
+
+      {view === 'table' && (
+        <div className="section" style={{ paddingTop: 0 }}>
+          <div className="data-table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th style={{ width: '16%' }}>Parameter</th>
+                  <th style={{ width: '20%', color: 'var(--teal)' }}>Reversible EP (RE)</th>
+                  <th style={{ width: '20%', color: 'var(--amber)' }}>Irreversible EP (IRE)</th>
+                  <th>Clinical Relevance</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PARAMS.map((p, i) => (
+                  <tr key={i}>
+                    <td>
+                      <div className="param">{p.param}</div>
+                      {p.rank && <div className="ranked" style={{ marginTop: 4 }}><span className="rank-badge">Rank #{p.rank}</span><span style={{ fontSize: 11, color: 'var(--text3)' }}>Rubin 2019</span></div>}
+                    </td>
+                    <td><span className="re-val">{p.re}</span></td>
+                    <td><span className="ire-val">{p.ire}</span></td>
+                    <td><span className="note">{p.note}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {view === 'compare' && (
+        <div className="section" style={{ paddingTop: 0 }}>
+          <div className="compare-wrap">
+            <div className="compare-row">
+              <div className="compare-cell" style={{ background: 'var(--bg2)' }}></div>
+              <div className="compare-cell re" style={{ background: 'var(--bg2)' }}>Reversible EP (RE)</div>
+              <div className="compare-cell ire" style={{ background: 'var(--bg2)' }}>Irreversible EP (IRE)</div>
+            </div>
+            {COMPARE_ROWS.map((r, i) => (
+              <div key={i} className="compare-row">
+                <div className="compare-cell feature">{r.feature}</div>
+                <div className="compare-cell">
+                  <span className="re-data" style={{ color: 'var(--text2)' }}>{r.re}</span>
+                  {r.reGood && <div><span className="compare-badge good">advantage</span></div>}
+                </div>
+                <div className="compare-cell">
+                  <span className="ire-data" style={{ color: 'var(--text2)' }}>{r.ire}</span>
+                  {r.ireWarn && <div><span className="compare-badge warn">caution</span></div>}
+                  {r.ireBad && <div><span className="compare-badge bad">procedural burden</span></div>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="section">
+        <div className="section-label">Antibiotic Sensitization — MRSA (Novickij 2018)</div>
+        <div className="section-title">Resistance Mechanism Stratification</div>
+        <div className="section-body">
+          <p>The type of antibiotic resistance mechanism determines whether PEF provides additive benefit. <strong>This is the most important clinical implication of the Novickij 2018 data.</strong> Efflux-based resistance is overcome; glycopeptide binding-site mutations are not.</p>
+        </div>
+        <div className="data-table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Antibiotic</th>
+                <th>Resistance Type</th>
+                <th>PEF Sensitization</th>
+                <th>Clinical Implication</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                { ab: 'Doxycycline', res: 'Efflux pump overexpression (30S ribosome)', ef: 'DRAMATIC — 1,000-fold MIC reduction', imp: 'Most pronounced; RE range sufficient', good: true },
+                { ab: 'Gentamicin', res: 'Aminoglycoside acetyltransferases + efflux (30S)', ef: 'Complete inactivation at ALL fields (5–20 kV/cm)', imp: 'Effective in both RE and IRE range; achieves sterilization', good: true },
+                { ab: 'Ciprofloxacin', res: 'DNA gyrase mutation + efflux pumps', ef: '>30% improvement from 5 kV/cm (RE threshold)', imp: 'Early membrane permeabilization sufficient; low-field clinical device suitable', good: true },
+                { ab: 'Sulfamethoxazole', res: 'Dihydropteroate synthase mutation; permeability ↓', ef: 'Additive at 20 kV/cm only', imp: 'Requires higher field (near IRE threshold); partial benefit only', good: false },
+                { ab: 'Vancomycin (VRSA)', res: 'D-Ala-D-Ala binding site mutation (VanA/B)', ef: 'NO additive effect', imp: 'Extracellular mechanism NOT overcome by PEF — EXCLUDE VRSA patients', good: false }
+              ].map((row, i) => (
+                <tr key={i}>
+                  <td><span style={{ fontFamily: 'var(--mono)', fontSize: 13, color: row.good ? 'var(--teal)' : (row.ab.includes('Vancomycin') ? 'var(--red)' : 'var(--text2)') }}>{row.ab}</span></td>
+                  <td><span className="note">{row.res}</span></td>
+                  <td><span style={{ color: row.good ? 'var(--teal)' : (row.ab.includes('Vancomycin') ? 'var(--red)' : 'var(--text2)'), fontWeight: row.ab.includes('Vancomycin') ? 600 : 400, fontSize: 13 }}>{row.ef}</span></td>
+                  <td><span className="note">{row.imp}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="section">
+        <div className="section-label">Waveform Reference — Rouientan et al., 2026 (JVIR)</div>
+        <div className="section-title">IRE Waveform Types &amp; RE/IRE Continuum</div>
+        <div className="section-body">
+          <p>Rouientan et al. (2026) clarify that the Aliya system (Galvanize Therapeutics) is a <strong>high-frequency biphasic IRE</strong> device — an IRE-based PEF implementation, not a distinct modality from IRE. PEF is the umbrella concept; IRE is a mechanistic subset. The figures below illustrate monophasic vs. biphasic IRE waveforms <strong>(Fig a)</strong> and the RE→IRE→thermal injury continuum as a function of field strength and pulse duration <strong>(Fig b)</strong>.</p>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginTop: 24 }}>
+          <div>
+            <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--teal)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10 }}>Fig a — IRE Waveforms</div>
+            <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--border2)', background: '#fff', height: 200, position: 'relative' }}>
+              <img src="uploads/pdf_page_2.png" alt="Monophasic and biphasic high-frequency IRE waveforms"
+                style={{ position: 'absolute', top: '-5.6%', left: 0, width: '100%' }} />
+            </div>
+            <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--text3)', marginTop: 8, lineHeight: 1.5 }}>
+              (1) Magnitude (2) pulse width (3) interphase delay (4) interpulse delay (5) burst repetition interval. Reproduced from Jacobs et al., CC BY 4.0. Via Rouientan et al. JVIR 2026.
+            </div>
+          </div>
+          <div>
+            <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--amber)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10 }}>Fig b — RE/IRE/Thermal Continuum</div>
+            <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--border2)', background: '#fff' }}>
+              <img src="uploads/pasted-1777826200196-0.png" alt="RE to IRE to thermal injury continuum"
+                style={{ width: '100%', display: 'block' }} />
+            </div>
+            <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--text3)', marginTop: 8, lineHeight: 1.5 }}>
+              Increasing pulse duration + field strength: RE (transient permeabilization) → IRE (cell death) → thermal injury. From Li et al., reprinted with permission from Elsevier. Via Rouientan et al. JVIR 2026.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="disclaimer">
+        ARCH Med PFA Project — Internal Research Document · For research and investigational use only · Not for clinical application
+      </div>
+    </div>
+  );
+}
+
+function EvidencePage() {
+  return (
+    <div>
+      <div className="section">
+        <div className="section-label">3 — Evidence Base</div>
+        <div className="section-title">Infection Control Research</div>
+        <div className="section-body">
+          <p>Synthesized evidence from in vitro and in vivo studies. Filter by modality type. Expand any row to see limitations and notes. Three ★ new studies (Novickij 2018, Golberg 2015, Rubin 2019) define the current evidence frontier.</p>
+          <p><strong>No clinical trials have been published.</strong> All existing data comes from in vitro experiments or small animal models.</p>
+        </div>
+        <EvidenceTable />
+      </div>
+
+      <div className="section">
+        <div className="section-label">Key References</div>
+        <div className="section-title">Full Citation List</div>
+        <div className="cite-list">
+          {[
+            { num: '★New', ref: <span><strong>Rouientan H, Ghasemi-Rad M, Akhlaghpoor S.</strong> Aliya as High-Frequency Irreversible Electroporation: A Call for Consistent Pulsed Electric Field Terminology in IR Literature. <em>J Vasc Interv Radiol.</em> 2026. doi:10.1016/j.jvir.2025.107988</span>, tag: 'IRE taxonomy · Aliya = biphasic IRE · PEF umbrella concept · Waveform nomenclature', newStudy: true },
+            { num: '★11', ref: <span><strong>Novickij V, et al.</strong> Induction of Different Sensitization Patterns of MRSA to Antibiotics Using Electroporation. <em>Molecules.</em> 2018;23(7):1799.</span>, tag: 'MRSA sensitization · Efflux / glycopeptide resistance · PEF 5–20 kV/cm', newStudy: true },
+            { num: '★12', ref: <span><strong>Golberg A, et al.</strong> Pulsed Electric Fields for Burn Wound Disinfection in a Murine Model. <em>J Burn Care Res.</em> 2015;36(1):7–13. (2014 Lindberg Award)</span>, tag: 'First in vivo study · 5.53 log₁₀ MDR A. baumannii · IDPEF concept', newStudy: true },
+            { num: '★13', ref: <span><strong>Rubin AE, Tal G, Golberg A.</strong> Selective Inactivation of P. aeruginosa and S. epidermidis with PEF and Antibiotics. <em>Adv Wound Care.</em> 2019;8(10):462–473.</span>, tag: 'Taguchi optimization · Pulse duration #1 · Hurdle effect 50% Ec reduction', newStudy: true },
+            { num: '1', ref: <span><strong>Mohamed DH et al.</strong> Pulsed electric field at resonance frequency combat Klebsiella pneumonia biofilms. <em>Appl Microbiol Biotechnol.</em> 2024;108:505.</span>, tag: 'ELF-PEF · Resonance 0.8 Hz · 96.5% inhibition', newStudy: false },
+            { num: '2', ref: <span><strong>Scientific Reports, 2025.</strong> Electric fields unlock a transient vulnerability window for vancomycin-based treatment of staphylococcal biofilms.</span>, tag: '6-min vulnerability window · 3 log₁₀ S. aureus kill', newStudy: false },
+            { num: '3', ref: <span><strong>Choudhury A et al.</strong> Nanosecond pulsed electric fields increase antibiotic susceptibility in MRSA. <em>Microbiol Spectrum.</em> 2024.</span>, tag: 'nsPEF · MRSA biofilm · Modest gains', newStudy: false },
+            { num: '4', ref: <span><strong>Stratford JP et al.</strong> Eradication of multidrug-resistant Pseudomonas biofilm with pulsed electric fields. PMC4729586. 2015.</span>, tag: 'MDR Pseudomonas · 4.8 log₁₀ eradication · IRE-range', newStudy: false },
+            { num: '7', ref: <span><strong>Bhardwaj A et al.</strong> Resuscitation of PEF-treated S. aureus and P. putida in nutrient medium. <em>Foods.</em> PMC8003612. 2021.</span>, tag: '⚠ Sub-lethal injury → regrowth · Critical safety concern', newStudy: false }
+          ].map((c, i) => (
+            <div key={i} className={`cite-item ${c.newStudy ? 'new-study' : ''}`}>
+              <div className="cite-num">{c.num}</div>
+              <div className="cite-body">
+                <div className="cite-ref">{c.ref}</div>
+                <div className="cite-tag">{c.tag}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="disclaimer">
+        ARCH Med PFA Project — Internal Research Document · For research and investigational use only · Not for clinical application
+      </div>
+    </div>
+  );
+}
+
+function CalculatorPage() {
+  return (
+    <div>
+      <div className="section">
+        <div className="section-label">4 — Protocol Calculator</div>
+        <div className="section-title">E<sub>c</sub> Critical Field Calculator</div>
+        <EcCalculator />
+      </div>
+
+      <div className="section">
+        <div className="section-label">In Vivo Reference Parameters</div>
+        <div className="section-title">Published Protocol Benchmarks</div>
+        <div className="section-body"><p>Reference parameters from key published studies for clinical protocol design.</p></div>
+        <div className="data-table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Study</th>
+                <th>Field Strength</th>
+                <th>Pulse Duration</th>
+                <th>N Pulses</th>
+                <th>Rate</th>
+                <th>Energy</th>
+                <th>Kill</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div style={{ fontWeight: 600 }}>Golberg 2015</div><div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--text3)' }}>MDR A. baumannii · in vivo</div></td>
+                <td><span className="ire-val">500 V/mm</span></td>
+                <td><span className="ire-val">70 µs</span></td>
+                <td><span className="ire-val">80</span></td>
+                <td><span className="ire-val">1 Hz</span></td>
+                <td><span className="ire-val">~36 J</span></td>
+                <td><span style={{ color: 'var(--teal)', fontFamily: 'var(--mono)', fontSize: 12 }}>5.53 log₁₀</span></td>
+              </tr>
+              <tr>
+                <td><div style={{ fontWeight: 600 }}>Golberg 2015</div><div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--text3)' }}>40-pulse comparison</div></td>
+                <td><span className="ire-val">500 V/mm</span></td>
+                <td><span className="ire-val">70 µs</span></td>
+                <td><span className="ire-val">40</span></td>
+                <td><span className="ire-val">1 Hz</span></td>
+                <td><span className="ire-val">~18 J</span></td>
+                <td><span style={{ color: 'var(--text2)', fontFamily: 'var(--mono)', fontSize: 12 }}>2.04 log₁₀</span></td>
+              </tr>
+              <tr>
+                <td><div style={{ fontWeight: 600 }}>Rubin 2019 (Optimal)</div><div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--text3)' }}>P. aeruginosa · in vitro</div></td>
+                <td><span className="re-val">308.8 V/mm</span></td>
+                <td><span className="re-val">60 µs</span></td>
+                <td><span className="re-val">200</span></td>
+                <td><span className="re-val">350 ms</span></td>
+                <td><span className="re-val">—</span></td>
+                <td><span style={{ color: 'var(--teal)', fontFamily: 'var(--mono)', fontSize: 12 }}>Ec baseline</span></td>
+              </tr>
+              <tr>
+                <td><div style={{ fontWeight: 600 }}>Rubin 2019 (+ antibiotic)</div><div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--text3)' }}>P. aeruginosa + antibiotic hurdle</div></td>
+                <td><span className="re-val">155.6 V/mm</span></td>
+                <td><span className="re-val">60 µs</span></td>
+                <td><span className="re-val">200</span></td>
+                <td><span className="re-val">350 ms</span></td>
+                <td><span className="re-val">—</span></td>
+                <td><span style={{ color: 'var(--teal)', fontFamily: 'var(--mono)', fontSize: 12 }}>50% Ec reduction</span></td>
+              </tr>
+              <tr>
+                <td><div style={{ fontWeight: 600 }}>Novickij 2018</div><div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--text3)' }}>MRSA + doxycycline</div></td>
+                <td><span className="re-val">5–20 kV/cm</span></td>
+                <td><span className="re-val">100 µs</span></td>
+                <td><span className="re-val">8</span></td>
+                <td><span className="re-val">1 kHz</span></td>
+                <td><span className="re-val">—</span></td>
+                <td><span style={{ color: 'var(--teal)', fontFamily: 'var(--mono)', fontSize: 12 }}>1,000× MIC↓</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="section">
+        <div className="section-label">IDPEF Protocol</div>
+        <div className="section-title">Intermittently Delivered PEF</div>
+        <div className="section-body">
+          <p>Golberg et al. (2015) proposed the IDPEF concept: treatment sessions timed to bacterial generation cycles to prevent regrowth between treatments. For MDR A. baumannii, generation time is approximately <strong>20 minutes</strong> — establishing the maximum re-treatment interval.</p>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginTop: 20 }}>
+          {[
+            { label: 'A. baumannii generation time', val: '~20 min', sub: 'Maximum re-treatment interval' },
+            { label: 'Immediate kill (80 pulses)', val: '5.53 log₁₀', sub: 'from ~10⁶ to ~3 CFU' },
+            { label: 'Kill at 3h follow-up', val: '4.91 log₁₀', sub: 'Bactericidal, not bacteriostatic' }
+          ].map((s, i) => (
+            <div key={i} style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, padding: '16px 18px' }}>
+              <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--text3)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{s.label}</div>
+              <div style={{ fontFamily: 'var(--mono)', fontSize: 22, fontWeight: 500, color: 'var(--teal)' }}>{s.val}</div>
+              <div style={{ fontSize: 12, color: 'var(--text2)', marginTop: 4 }}>{s.sub}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="disclaimer">
+        ARCH Med PFA Project — Internal Research Document · For research and investigational use only · Not for clinical application
+      </div>
+    </div>
+  );
+}
+
+// ─── APP ROOT ────────────────────────────────────────────────────────────────
+
+const TABS = [
+  { id: 'overview', label: 'Overview', badge: null },
+  { id: 'parameters', label: 'Parameters', badge: 'RE/IRE' },
+  { id: 'evidence', label: 'Evidence', badge: '14' },
+  { id: 'calculator', label: 'Ec Calculator', badge: null }
+];
+
+function App() {
+  const [activeTab, setActiveTab] = useState('overview');
+
+  useEffect(() => {
+    const tabContainer = document.getElementById('nav-tabs');
+    if (!tabContainer) return;
+    tabContainer.innerHTML = '';
+    TABS.forEach(t => {
+      const btn = document.createElement('button');
+      btn.className = `nav-tab ${t.id === activeTab ? 'active' : ''}`;
+      btn.textContent = t.label;
+      if (t.badge) {
+        const badge = document.createElement('span');
+        badge.className = 'nav-badge';
+        badge.textContent = t.badge;
+        btn.appendChild(badge);
+      }
+      btn.onclick = () => setActiveTab(t.id);
+      tabContainer.appendChild(btn);
+    });
+  }, [activeTab]);
+
+  return (
+    <div id="main-content">
+      {activeTab === 'overview' && <OverviewPage />}
+      {activeTab === 'parameters' && <ParametersPage />}
+      {activeTab === 'evidence' && <EvidencePage />}
+      {activeTab === 'calculator' && <CalculatorPage />}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+
+</script>
+</body>
+</html>

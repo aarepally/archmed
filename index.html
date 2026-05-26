@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ARCH Med — Infection Control Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream:         oklch(97% 0.012 75);
+    --cream-dark:    oklch(93% 0.016 70);
+    --cream-border:  oklch(87% 0.020 65);
+    --cream-border2: oklch(82% 0.022 65);
+    --ink:           oklch(22% 0.015 50);
+    --ink-mid:       oklch(42% 0.012 50);
+    --ink-light:     oklch(62% 0.010 50);
+    --crimson:       oklch(42% 0.12 25);
+    --crimson-light: oklch(93% 0.04 25);
+    --crimson-mid:   oklch(68% 0.09 25);
+    --teal:          oklch(48% 0.10 185);
+    --teal-light:    oklch(92% 0.04 185);
+    --teal-mid:      oklch(66% 0.08 185);
+    --serif: 'Lora', Georgia, serif;
+    --sans:  'Source Sans 3', system-ui, sans-serif;
+  }
+
+  html, body {
+    font-family: var(--sans);
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  .bg-texture {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(oklch(87% 0.020 65 / 0.35) 1px, transparent 1px),
+      linear-gradient(90deg, oklch(87% 0.020 65 / 0.35) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .bg-glow {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 50%, oklch(42% 0.12 25 / 0.04) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 80% 50%, oklch(48% 0.10 185 / 0.04) 0%, transparent 70%);
+  }
+
+  .stage {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 40px 24px;
+  }
+
+  .header { text-align: center; margin-bottom: 48px; }
+  .header-eyebrow {
+    font-family: var(--sans); font-size: 11px; font-weight: 600;
+    color: var(--ink-light); letter-spacing: 0.14em; text-transform: uppercase;
+    margin-bottom: 18px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .header-eyebrow::before, .header-eyebrow::after {
+    content: ''; width: 32px; height: 1px; background: var(--cream-border2);
+  }
+  .header h1 {
+    font-family: var(--serif);
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 400; letter-spacing: -0.02em; line-height: 1.1;
+    color: var(--ink);
+  }
+  .header h1 strong { font-weight: 700; }
+  .header-sub {
+    font-size: 15px; color: var(--ink-mid); margin-top: 12px; font-weight: 400;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    width: 100%;
+    max-width: 860px;
+  }
+
+  .card {
+    background: white;
+    border: 1px solid var(--cream-border);
+    border-radius: 16px;
+    padding: 36px 32px 32px;
+    cursor: pointer;
+    display: flex; flex-direction: column;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    user-select: none;
+  }
+  .card:hover { transform: translateY(-3px); }
+  .card.antibiotic:hover { border-color: var(--crimson-mid); box-shadow: 0 16px 48px rgba(120,40,40,0.1); }
+  .card.electro:hover   { border-color: var(--teal-mid);    box-shadow: 0 16px 48px rgba(0,100,90,0.1); }
+  .card:active { transform: translateY(-1px); opacity: 0.85; }
+
+  .card-icon {
+    width: 52px; height: 52px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 24px;
+  }
+  .card.antibiotic .card-icon { background: var(--crimson-light); border: 1px solid var(--crimson-mid); }
+  .card.electro   .card-icon { background: var(--teal-light);    border: 1px solid var(--teal-mid); }
+  .card-icon svg { width: 26px; height: 26px; }
+
+  .card-tag {
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px;
+  }
+  .card.antibiotic .card-tag { color: var(--crimson); }
+  .card.electro   .card-tag { color: var(--teal); }
+
+  .card h2 {
+    font-family: var(--serif);
+    font-size: 20px; font-weight: 600;
+    margin-bottom: 10px; line-height: 1.25; color: var(--ink);
+  }
+  .card-desc {
+    font-size: 13.5px; color: var(--ink-mid); line-height: 1.65;
+    flex: 1; margin-bottom: 28px;
+  }
+
+  .card-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
+  .pill {
+    font-size: 10px; font-weight: 600;
+    padding: 3px 9px; border-radius: 4px;
+    border: 1px solid var(--cream-border2); color: var(--ink-light);
+    background: var(--cream-dark);
+  }
+
+  .card-cta {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 20px; border-top: 1px solid var(--cream-border);
+  }
+  .cta-label { font-size: 13px; font-weight: 600; }
+  .card.antibiotic .cta-label { color: var(--crimson); }
+  .card.electro   .cta-label { color: var(--teal); }
+  .cta-arrow {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s;
+  }
+  .card.antibiotic .cta-arrow { background: var(--crimson-light); }
+  .card.electro   .cta-arrow { background: var(--teal-light); }
+  .card:hover .cta-arrow { transform: translateX(3px); }
+  .cta-arrow svg { width: 14px; height: 14px; }
+  .card.antibiotic .cta-arrow svg { stroke: var(--crimson); }
+  .card.electro   .cta-arrow svg { stroke: var(--teal); }
+
+  .footer {
+    margin-top: 44px;
+    font-size: 11px; color: var(--ink-light); text-align: center; line-height: 1.8;
+  }
+  .footer strong { color: var(--ink-mid); font-weight: 600; }
+
+  @media (max-width: 640px) {
+    .cards { grid-template-columns: 1fr; max-width: 420px; }
+    .stage { justify-content: flex-start; padding-top: 60px; }
+    .header { margin-bottom: 36px; }
+    .card { padding: 28px 24px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-texture"></div>
+<div class="bg-glow"></div>
+
+<div class="stage">
+
+  <div class="header">
+    <div class="header-eyebrow">ARCH Med · PFA Project · May 2026</div>
+    <h1>Infection <strong>Control</strong></h1>
+    <div class="header-sub">Select a treatment modality to explore</div>
+  </div>
+
+  <div class="cards">
+
+    <div class="card antibiotic" data-href="Antibiotic%20Abscess%20Guide.html">
+      <div class="card-icon">
+        <svg viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="11" width="20" height="4" rx="2" fill="rgba(120,40,40,0.2)" stroke="rgba(120,40,40,1)" stroke-width="1.5"/>
+          <path d="M7 13h12" stroke="rgba(120,40,40,1)" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="7" cy="8" r="2.5" stroke="rgba(120,40,40,1)" stroke-width="1.5"/>
+          <circle cx="19" cy="18" r="2.5" stroke="rgba(120,40,40,1)" stroke-width="1.5"/>
+          <path d="M7 10.5V13M19 15.5V13" stroke="rgba(120,40,40,1)" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card-tag">Antibiotic Option</div>
+      <h2>REAL Therapies<br>Abdominal Abscess</h2>
+      <p class="card-desc">Evidence-based antibiotic selection for abdominal abscess management. SIS 2017/2024 guidelines and STOP-IT trial evidence for empiric and definitive therapy.</p>
+      <div class="card-pills">
+        <span class="pill">SIS 2017/2024</span>
+        <span class="pill">STOP-IT Trial</span>
+        <span class="pill">Empiric Therapy</span>
+        <span class="pill">Drug Lookup</span>
+      </div>
+      <div class="card-cta">
+        <span class="cta-label">Open Antibiotic Guide →</span>
+        <span class="cta-arrow">
+          <svg viewBox="0 0 14 14" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 7h10M8 3l4 4-4 4"/>
+          </svg>
+        </span>
+      </div>
+    </div>
+
+    <div class="card electro" data-href="Electroporation%20Infection%20Control.html">
+      <div class="card-icon">
+        <svg viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2 13h4l2.5-7 3 14 3-10 2 3H24" stroke="rgba(0,100,90,1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="13" cy="13" r="10" stroke="rgba(0,100,90,0.3)" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="card-tag">Electroporation Option</div>
+      <h2>PEF in Infection<br>Control</h2>
+      <p class="card-desc">Pulsed electric field mechanisms, pulse parameter optimization, and clinical evidence for reversible and irreversible electroporation against MDR pathogens.</p>
+      <div class="card-pills">
+        <span class="pill">RE / IRE</span>
+        <span class="pill">Ec Calculator</span>
+        <span class="pill">MDR Pathogens</span>
+        <span class="pill">Golberg 2015</span>
+      </div>
+      <div class="card-cta">
+        <span class="cta-label">Open PEF Research →</span>
+        <span class="cta-arrow">
+          <svg viewBox="0 0 14 14" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 7h10M8 3l4 4-4 4"/>
+          </svg>
+        </span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <strong>ARCH Med PFA Project</strong> &nbsp;·&nbsp; Research &amp; Investigational Use Only &nbsp;·&nbsp; Not for Clinical Application
+  </div>
+
+</div>
+
+<script>
+  document.querySelectorAll('.card[data-href]').forEach(function(card) {
+    card.addEventListener('click', function() {
+      window.location.href = this.getAttribute('data-href');
+    });
+  });
+</script>
+
+</body>
+</html>
